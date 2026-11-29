@@ -25,12 +25,14 @@ jobs:
         run: npm ci
       - name: Dossier content and motion guards
         run: node scripts/check-dossier.mjs
+      - name: Unit tests
+        run: npm test
       - name: Astro production build
         run: npm run build
       - name: Check dist for secrets
         shell: bash
         run: |
-          if grep -R -E '(FILAMENT_API_TOKEN|KRAFTDO_SUPERADMIN_EMAIL|COMPOSER_GH_TOKEN|BEGIN (RSA|OPENSSH) PRIVATE KEY)' dist; then
+          if grep -R -E '(FILAMENT_API_TOKEN|KRAFTDO_SUPERADMIN_EMAIL|COMPOSER_GH_TOKEN|CONTENIDO_CLAVE_PRIVADA|BEGIN (RSA|OPENSSH) PRIVATE KEY|BEGIN PRIVATE KEY)' dist; then
             echo "::error::Possible sensitive identifier in generated files"
             exit 1
           fi

@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# logs de arranque de sesión del harness (artefactos, no código)
+.superpowers/minimax/*/construccion-*.log

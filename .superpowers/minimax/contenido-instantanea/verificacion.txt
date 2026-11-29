@@ -159,3 +159,175 @@ Error: Cannot find module '../../src/lib/contenido/instantanea' imported from /h
    Duration  421ms (import 59%, transform 26%, tests 10%, worker 4%)
 
 ### VERIFICAR fin tarea=4 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=0 cmd=npm test
+
+> portafolio@0.0.1 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+
+ Test Files  5 passed (5)
+      Tests  45 passed (45)
+   Start at  20:13:39
+   Duration  537ms (import 70%, tests 19%, transform 7%, worker 5%)
+
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=0 cmd=npm run build
+
+> portafolio@0.0.1 build
+> astro build
+
+20:13:45 [types] Generated 990ms
+20:13:45 [build] output: "static"
+20:13:45 [build] mode: "static"
+20:13:45 [build] directory: /home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/
+20:13:45 [build] Collecting build info...
+20:13:45 [build] ✓ Completed in 1.07s.
+20:13:45 [build] Building static entrypoints...
+20:13:46 [vite] ✓ built in 1.03s
+20:13:46 [vite] ✓ built in 567ms
+20:13:46 [build] Rearranging server assets...
+
+ generating static routes 
+[contenido] sin CONTENIDO_DIR: se usan los casos locales de src/content/cases/ como respaldo.
+20:13:46   ├─ /cases/aislamiento-docker-rootless/index.html (+27ms) 
+20:13:46   ├─ /cases/portable-migrations-gate/index.html (+4ms) 
+20:13:46   ├─ /en/index.html (+15ms) 
+20:13:46   ├─ /index.html (+7ms) 
+20:13:46 ✓ Completed in 153ms.
+
+20:13:46 [build] ✓ Completed in 1.92s.
+20:13:46 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+20:13:46 [build] 4 page(s) built in 3.02s
+20:13:46 [build] Complete!
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=0 cmd=test -f dist/cases/aislamiento-docker-rootless/index.html && test -f dist/cases/portable-migrations-gate/index.html
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=1 cmd=CONTENIDO_EXIGIR=1 npm run build
+
+> portafolio@0.0.1 build
+> astro build
+
+20:13:53 [types] Generated 103ms
+20:13:53 [build] output: "static"
+20:13:53 [build] mode: "static"
+20:13:53 [build] directory: /home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/
+20:13:53 [build] Collecting build info...
+20:13:53 [build] ✓ Completed in 188ms.
+20:13:53 [build] Building static entrypoints...
+20:13:54 [vite] ✓ built in 1.11s
+20:13:55 [vite] ✓ built in 290ms
+20:13:55 [build] Rearranging server assets...
+
+ generating static routes 
+[contenido] CONTENIDO_EXIGIR=1 y no hay CONTENIDO_DIR definido: no hay contenido para publicar.
+  Location:
+    /home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:64:26
+  Stack trace:
+    at file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/contenido_CJmmG3kl.mjs:747:51
+    at Module.getStaticPaths (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/_slug__D-JyZEHb.mjs:13:16)
+    at callGetStaticPaths (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:36:33)
+    at async StaticPaths.getAll (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/runtime/prerender/static-paths.js:44:19)
+    at async StaticPaths.getAllWithMetadata (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/runtime/prerender/static-paths.js:63:38)
+### VERIFICAR fin tarea=5 rojo=1 exit=1
+### VERIFICAR inicio tarea=5 rojo=0 cmd=node scripts/instantanea-demo.mjs "$TMPDIR/inst-demo" && CONTENIDO_EXIGIR=1 CONTENIDO_DIR="$TMPDIR/inst-demo" CONTENIDO_CLAVE_PUBLICA="$TMPDIR/inst-demo.pub.pem" npm run build && test -f dist/cases/caso-demo/index.html && test -f dist/en/cases/caso-demo/index.html && test -f dist/cases/demo-english-only/index.html && grep -q "Caso de demostración" dist/cases/caso-demo/index.html
+node:fs:1370
+  const result = binding.mkdir(
+                         ^
+
+Error: EACCES: permission denied, mkdir '/inst-demo'
+    at mkdirSync (node:fs:1370:26)
+    at file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/scripts/instantanea-demo.mjs:74:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  errno: -13,
+  code: 'EACCES',
+  syscall: 'mkdir',
+  path: '/inst-demo'
+}
+
+Node.js v22.23.4
+### VERIFICAR fin tarea=5 rojo=0 exit=1
+### VERIFICAR inicio tarea=5 rojo=0 cmd=node scripts/instantanea-demo.mjs "$TMPDIR/inst-demo" && CONTENIDO_EXIGIR=1 CONTENIDO_DIR="$TMPDIR/inst-demo" CONTENIDO_CLAVE_PUBLICA="$TMPDIR/inst-demo.pub.pem" npm run build && test -f dist/cases/caso-demo/index.html && test -f dist/en/cases/caso-demo/index.html && test -f dist/cases/demo-english-only/index.html && grep -q "Caso de demostración" dist/cases/caso-demo/index.html
+Instantánea de demostración escrita en /tmp/inst-demo
+Clave pública en /tmp/inst-demo.pub.pem
+Para publicar con ella:
+  CONTENIDO_DIR=/tmp/inst-demo CONTENIDO_CLAVE_PUBLICA=/tmp/inst-demo.pub.pem npm run build
+
+> portafolio@0.0.1 build
+> astro build
+
+20:14:06 [types] Generated 116ms
+20:14:06 [build] output: "static"
+20:14:06 [build] mode: "static"
+20:14:06 [build] directory: /home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/
+20:14:06 [build] Collecting build info...
+20:14:06 [build] ✓ Completed in 216ms.
+20:14:06 [build] Building static entrypoints...
+20:14:08 [vite] ✓ built in 1.28s
+20:14:08 [vite] ✓ built in 375ms
+20:14:08 [build] Rearranging server assets...
+
+ generating static routes 
+20:14:08   ├─ /cases/demo-english-only/index.html (+18ms) 
+20:14:08   ├─ /cases/caso-demo/index.html (+4ms) 
+20:14:08   ├─ /en/cases/caso-demo/index.html (+4ms) 
+20:14:08   ├─ /en/index.html (+11ms) 
+20:14:08   ├─ /index.html (+5ms) 
+20:14:08 ✓ Completed in 134ms.
+
+20:14:08 [build] ✓ Completed in 2.05s.
+20:14:08 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+20:14:08 [build] 5 page(s) built in 2.28s
+20:14:08 [build] Complete!
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=1 cmd=node scripts/instantanea-demo.mjs "$TMPDIR/inst-mala" && echo x >> "$TMPDIR/inst-mala/contenido.json" && CONTENIDO_DIR="$TMPDIR/inst-mala" CONTENIDO_CLAVE_PUBLICA="$TMPDIR/inst-mala.pub.pem" npm run build
+Instantánea de demostración escrita en /tmp/inst-mala
+Clave pública en /tmp/inst-mala.pub.pem
+Para publicar con ella:
+  CONTENIDO_DIR=/tmp/inst-mala CONTENIDO_CLAVE_PUBLICA=/tmp/inst-mala.pub.pem npm run build
+
+> portafolio@0.0.1 build
+> astro build
+
+20:14:13 [types] Generated 128ms
+20:14:13 [build] output: "static"
+20:14:13 [build] mode: "static"
+20:14:13 [build] directory: /home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/
+20:14:13 [build] Collecting build info...
+20:14:13 [build] ✓ Completed in 215ms.
+20:14:13 [build] Building static entrypoints...
+20:14:14 [vite] ✓ built in 1.32s
+20:14:15 [vite] ✓ built in 373ms
+20:14:15 [build] Rearranging server assets...
+
+ generating static routes 
+[contenido] la instantánea de /tmp/inst-mala no es válida (hash_distinto): el hash de contenido.json no coincide con el declarado
+  Location:
+    /home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:64:16
+  Stack trace:
+    at file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/contenido_CJmmG3kl.mjs:745:10
+    at async computeStaticPaths (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:64:16)
+    at async #getPathsForRoute (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/runtime/prerender/static-paths.js:98:23)
+    at async collectPrerenderMetadata (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/@astrojs/runtime/dist/internal/core/render-scope/collect.js:34:16)
+    at async generatePagesInBuildScope (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/build/generate.js:98:23)
+  Caused by:
+  el hash de contenido.json no coincide con el declarado
+    at verificarInstantanea (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/contenido_CJmmG3kl.mjs:635:72)
+    at async file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/contenido_CJmmG3kl.mjs:742:31
+    at async computeStaticPaths (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:64:16)
+    at async #getPathsForRoute (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/runtime/prerender/static-paths.js:98:23)
+    at async collectPrerenderMetadata (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/@astrojs/runtime/dist/internal/core/render-scope/collect.js:34:16)
+### VERIFICAR fin tarea=5 rojo=1 exit=1
+### VERIFICAR inicio tarea=5 rojo=0 cmd=! grep -rn "FILAMENT_API\|lib/cms" src .env.example README.md
+src/env.d.ts:2:  readonly FILAMENT_API_URL?: string;
+src/env.d.ts:3:  readonly FILAMENT_API_TOKEN?: string;
+### VERIFICAR fin tarea=5 rojo=0 exit=1
+### VERIFICAR inicio tarea=5 rojo=0 cmd=node scripts/check-dossier.mjs
+Engineering dossier: content, privacy and progressive UX guards passed.
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=0 cmd=! grep -rn "FILAMENT_API\|lib/cms" src .env.example README.md
+### VERIFICAR fin tarea=5 rojo=0 exit=0
