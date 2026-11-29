@@ -73,3 +73,40 @@ Error: Cannot find module '../../src/lib/contenido/verificar' imported from /hom
    Duration  705ms (transform 56%, import 32%, tests 10%, worker 2%)
 
 ### VERIFICAR fin tarea=2 rojo=0 exit=0
+### VERIFICAR inicio tarea=3 rojo=1 cmd=npx vitest run tests/contenido/markdown.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+ ❯ tests/contenido/markdown.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contenido/markdown.test.ts [ tests/contenido/markdown.test.ts ]
+Error: Cannot find module '../../src/lib/contenido/markdown' imported from /home/cesar/ai-worktrees/portafolio-contenido-instantanea/tests/contenido/markdown.test.ts
+ ❯ tests/contenido/markdown.test.ts:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { renderizarMarkdown } from '../../src/lib/contenido/markdown';
+       | ^
+      3|
+      4| describe('renderizarMarkdown', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  20:10:46
+   Duration  262ms (worker 96%, environment 4%)
+
+### VERIFICAR fin tarea=3 rojo=1 exit=1
+### VERIFICAR inicio tarea=3 rojo=0 cmd=npx vitest run tests/contenido/markdown.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  20:11:38
+   Duration  314ms (transform 41%, import 35%, tests 18%, worker 5%)
+
+### VERIFICAR fin tarea=3 rojo=0 exit=0
