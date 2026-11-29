@@ -72,34 +72,40 @@ async function resolverRuta(base: string, ruta: string): Promise<string | null> 
   return destino;
 }
 
-/** Verifica y devuelve el manifiesto. Lanza ErrorDeInstantanea; nunca devuelve un resultado parcial. */
-export async function verificarInstantanea(dir: string, clavePublicaPem: string): Promise<Manifiesto> {
-  const base = resolve(dir);
-
-  let manifiestoBytes: Buffer;
-  let firmaBytes: Buffer;
+/** Paso 1: el manifiesto y su firma tienen que estar. */
+async function leerManifiestoYfirma(base: string): Promise<{ manifiesto: Buffer; firma: Buffer }> {
   try {
-    manifiestoBytes = await readFile(join(base, 'manifiesto.json'));
-    firmaBytes = await readFile(join(base, 'manifiesto.sig'));
+    return {
+      manifiesto: await readFile(join(base, 'manifiesto.json')),
+      firma: await readFile(join(base, 'manifiesto.sig')),
+    };
   } catch {
     throw new ErrorDeInstantanea('sin_manifiesto', `faltan manifiesto.json o manifiesto.sig en ${base}`);
   }
+}
 
-  // La firma cubre los bytes exactos del manifiesto: no se parsea antes de verificar.
+/**
+ * Paso 2: la firma cubre los bytes exactos del manifiesto, así que el manifiesto
+ * no se interpreta antes de verificarla.
+ */
+function verificarFirmaManifiesto(manifiesto: Buffer, firma: Buffer, clavePublicaPem: string): void {
   let firmaValida = false;
   try {
-    const firma = Buffer.from(firmaBytes.toString('utf8').trim(), 'base64');
-    firmaValida = verificarFirma(null, manifiestoBytes, clavePublicaPem, firma);
+    const bytes = Buffer.from(firma.toString('utf8').trim(), 'base64');
+    firmaValida = verificarFirma(null, manifiesto, clavePublicaPem, bytes);
   } catch {
     firmaValida = false;
   }
   if (!firmaValida) {
     throw new ErrorDeInstantanea('firma_invalida', 'la firma del manifiesto no valida con la clave pública entregada');
   }
+}
 
+/** Pasos 3 y 4: forma del manifiesto y versión del contrato. */
+function leerManifiesto(manifiesto: Buffer): Manifiesto {
   let crudo: unknown;
   try {
-    crudo = JSON.parse(manifiestoBytes.toString('utf8'));
+    crudo = JSON.parse(manifiesto.toString('utf8'));
   } catch {
     throw new ErrorDeInstantanea('manifiesto_invalido', 'manifiesto.json no es JSON válido');
   }
@@ -108,24 +114,33 @@ export async function verificarInstantanea(dir: string, clavePublicaPem: string)
   if (!parseado.success) {
     throw new ErrorDeInstantanea('manifiesto_invalido', 'manifiesto.json no cumple el esquema del contrato');
   }
-  const manifiesto = parseado.data;
 
-  if (manifiesto.esquema !== VERSION_ESQUEMA) {
+  if (parseado.data.esquema !== VERSION_ESQUEMA) {
     throw new ErrorDeInstantanea(
       'esquema_incompatible',
-      `esquema ${manifiesto.esquema} no compatible con la versión ${VERSION_ESQUEMA}`,
+      `esquema ${parseado.data.esquema} no compatible con la versión ${VERSION_ESQUEMA}`,
     );
   }
 
-  // Todas las rutas se validan antes de mirar presencia o contenido: una ruta
-  // suelta siempre es ruta_invalida, aunque el archivo tampoco exista.
-  for (const ruta of Object.keys(manifiesto.archivos)) {
+  return parseado.data;
+}
+
+/**
+ * Paso 5: toda ruta declarada debe quedar dentro del directorio y no ser un
+ * enlace simbólico. Se validan todas antes de mirar presencia o contenido: una
+ * ruta suelta siempre es ruta_invalida, aunque el archivo tampoco exista.
+ */
+async function validarRutas(base: string, archivos: Record<string, string>): Promise<void> {
+  for (const ruta of Object.keys(archivos)) {
     if ((await resolverRuta(base, ruta)) === null) {
       throw new ErrorDeInstantanea('ruta_invalida', `ruta declarada inválida: ${ruta}`);
     }
   }
+}
 
-  for (const [ruta, hash] of Object.entries(manifiesto.archivos)) {
+/** Paso 6: cada archivo declarado tiene que estar y coincidir con su sha256. */
+async function comprobarArchivos(base: string, archivos: Record<string, string>): Promise<void> {
+  for (const [ruta, hash] of Object.entries(archivos)) {
     const destino = join(base, ruta);
     let info;
     try {
@@ -142,17 +157,31 @@ export async function verificarInstantanea(dir: string, clavePublicaPem: string)
       throw new ErrorDeInstantanea('hash_distinto', `el hash de ${ruta} no coincide con el declarado`);
     }
   }
+}
 
-  // Nada fuera del manifiesto: la instantánea no puede traer archivos de colado.
+/** Paso 7: nada fuera del manifiesto: la instantánea no puede traer archivos de colado. */
+async function comprobarSinColados(base: string, archivos: Record<string, string>): Promise<void> {
   const entradas = await readdir(base, { withFileTypes: true, recursive: true });
   for (const entrada of entradas) {
     if (entrada.isDirectory()) continue;
-    const padre = entrada.parentPath;
-    const relativa = relative(base, join(padre, entrada.name));
+    const relativa = relative(base, join(entrada.parentPath, entrada.name));
     if (relativa === 'manifiesto.json' || relativa === 'manifiesto.sig') continue;
-    if (Object.prototype.hasOwnProperty.call(manifiesto.archivos, relativa)) continue;
+    if (Object.prototype.hasOwnProperty.call(archivos, relativa)) continue;
     throw new ErrorDeInstantanea('archivo_no_declarado', `archivo presente y no declarado en el manifiesto: ${relativa}`);
   }
+}
+
+/** Verifica y devuelve el manifiesto. Lanza ErrorDeInstantanea; nunca devuelve un resultado parcial. */
+export async function verificarInstantanea(dir: string, clavePublicaPem: string): Promise<Manifiesto> {
+  const base = resolve(dir);
+
+  const { manifiesto: manifiestoBytes, firma: firmaBytes } = await leerManifiestoYfirma(base);
+  verificarFirmaManifiesto(manifiestoBytes, firmaBytes, clavePublicaPem);
+  const manifiesto = leerManifiesto(manifiestoBytes);
+
+  await validarRutas(base, manifiesto.archivos);
+  await comprobarArchivos(base, manifiesto.archivos);
+  await comprobarSinColados(base, manifiesto.archivos);
 
   return manifiesto;
 }
