@@ -35,3 +35,41 @@ Error: Cannot find module '../../src/lib/contenido/esquema' imported from /home/
    Duration  574ms (import 56%, transform 32%, tests 8%, worker 3%)
 
 ### VERIFICAR fin tarea=1 rojo=0 exit=0
+### VERIFICAR inicio tarea=2 rojo=1 cmd=npx vitest run tests/contenido/verificar.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+ ❯ tests/contenido/verificar.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contenido/verificar.test.ts [ tests/contenido/verificar.test.ts ]
+Error: Cannot find module '../../src/lib/contenido/verificar' imported from /home/cesar/ai-worktrees/portafolio-contenido-instantanea/tests/contenido/verificar.test.ts
+ ❯ tests/contenido/verificar.test.ts:4:1
+      2| import { join } from 'node:path';
+      3| import { describe, expect, it } from 'vitest';
+      4| import { ErrorDeInstantanea, verificarInstantanea } from '../../src/li…
+       | ^
+      5| import { claves, contenidoDemo, escribirInstantanea } from './ayuda';
+      6|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  20:10:02
+   Duration  275ms (worker 96%, environment 4%)
+
+### VERIFICAR fin tarea=2 rojo=1 exit=1
+### VERIFICAR inicio tarea=2 rojo=0 cmd=npx vitest run tests/contenido/verificar.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  20:10:15
+   Duration  705ms (transform 56%, import 32%, tests 10%, worker 2%)
+
+### VERIFICAR fin tarea=2 rojo=0 exit=0
