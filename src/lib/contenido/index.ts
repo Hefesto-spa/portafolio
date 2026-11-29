@@ -6,8 +6,9 @@
  * `CONTENIDO_DIR` se usa el respaldo local de `src/content/cases/*.md`, salvo
  * que `CONTENIDO_EXIGIR=1` (build sin respaldo: aborta).
  *
- * Las variables se leen de `process.env` en el build, nunca con prefijo
- * `PUBLIC_`: la clave pública no es un dato público y no debe llegar al cliente.
+ * Las variables son rutas del entorno de build: se leen de `process.env` y por
+ * eso no llevan prefijo `PUBLIC_` (ese prefijo publica valores al cliente).
+ * Lo que protege la firma es la clave privada, que nunca está en este repo.
  */
 import type { MarkdownInstance } from 'astro';
 import { readFile } from 'node:fs/promises';
