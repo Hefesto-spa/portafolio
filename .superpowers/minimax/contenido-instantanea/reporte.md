@@ -14,8 +14,28 @@ Estado: **plan cumplido entero, sin bloqueo**. Todo commiteado en local; sin pus
 | 4 — Instantánea y casos | `src/lib/contenido/instantanea.ts`, `src/lib/contenido/casos.ts`, sus dos tests | 8 tests en verde |
 | 5 — Integración | `src/lib/contenido/index.ts`, `src/components/CasePage.astro`, `src/pages/cases/[slug].astro`, `src/pages/en/cases/[slug].astro`, `src/components/CaseCard.astro`, `src/components/Landing.astro`, `src/env.d.ts`, `scripts/instantanea-demo.mjs`, `.env.example`, `.github/workflows/quality.yml`, `README.md`; **se elimina `src/lib/cms.ts`** | 9 verificaciones en el estado indicado |
 
-Total: 45 tests (`npm test`) en verde. `red-team-fuzzer .` y `universal-pattern-detector --with-semgrep .`
+Total: 47 tests (`npm test`) en verde: los 45 del plan más los 2 de
+`tests/contenido/esquema-medios.test.ts` (texto alternativo de los medios, regla del contrato que la
+revisión 1 pidió endurecer). `red-team-fuzzer .` y `universal-pattern-detector --with-semgrep .`
 sin hallazgos (0 alto, 0 medio, 0 bajo) en la corrida final.
+
+## Correcciones de la revisión 1
+
+Las tres que pidió la revisión, resueltas y verificadas:
+
+1. **`alt` de los medios exige al menos un idioma.** `src/lib/contenido/esquema.ts` usaba
+   `EsquemaBilingue` (admite los dos nulos) para el texto alternativo; ahora usa
+   `BilingueConIdioma`, la misma regla que `titulo` y `cuerpo`. El comentario de cabecera nombra
+   `resumen` como la única excepción. Test propio en `tests/contenido/esquema-medios.test.ts`
+   (rojo antes del arreglo, verde después). Los tests del plan no se tocaron.
+2. **Modelo de seguridad de las variables.** `src/lib/contenido/index.ts` y `src/env.d.ts`
+   decían que la clave pública «no debe llegar al cliente», lo que es falso. Ahora dicen lo que es
+   cierto: las variables son rutas del entorno de build, se leen de `process.env` y por eso no
+   llevan prefijo `PUBLIC_`; lo que protege la firma es la clave privada, que nunca está en este repo.
+3. **README restaurado.** Se volvió al README de `d4e0a7e` (el plan solo pedía documentar las tres
+   variables y quitar `FILAMENT_API_*`) y se le agregaron únicamente la fila `npm test` y la sección
+   «Contenido del sitio»: variables, respaldo local, ejemplo con `scripts/instantanea-demo.mjs` y la
+   regla de rutas.
 
 ## Verificaciones de la tarea 5 (las nueve del plan)
 
@@ -25,19 +45,20 @@ sin hallazgos (0 alto, 0 medio, 0 bajo) en la corrida final.
 6. `--rojo` instantánea alterada → falla (1), sin caer al respaldo · 7. `! grep -rn "FILAMENT_API\|lib/cms" …` → 0 ·
 8. `node scripts/check-dossier.mjs` → 0 · 9. escáneres finales → 0.
 
-El HTML de los casos existentes no cambia: se compiló el commit previo a la tarea 5 en un directorio
-temporal y el `diff` del HTML generado sale idéntico salvo el **nombre** del bundle CSS
-(`cms.83LoAY5m.css` → `contenido.83LoAY5m.css`, mismo contenido y mismo hash), que Astro deriva del
-módulo del que cuelgan los estilos globales de la página.
+**El HTML de los casos existentes no cambia** (criterio de aceptación de la tarea 5): ahora está
+respaldado en `verificacion.txt`. La verificación compila el commit previo a la tarea 5 (`4930168`)
+en un directorio temporal y compara el `diff` del HTML generado con el de la versión actual,
+normalizando el **nombre** del bundle CSS (`cms.83LoAY5m.css` → `contenido.83LoAY5m.css`, mismo
+contenido y mismo hash), que Astro deriva del módulo del que cuelgan los estilos globales de la
+página. El `diff` sale idéntico para los dos casos existentes.
 
 ## Decisiones y desvíos que el arquitecto debe conocer
 
 1. **`resumen` puede estar nulo en los dos idiomas.** El contrato dice que todo campo bilingüe exige
    "al menos uno no nulo", pero el test del plan (`tests/contenido/casos.test.ts`) parsea un contenido
    válido con `resumen: { es: null, en: null }`. Se resolvió a favor del test: la regla de "al menos un
-   idioma" se aplica a `titulo` y `cuerpo` (los que deciden si el caso existe en ese idioma) y
-   `resumen` admite ambos nulos (se traduce a cadena vacía). Si el contrato debe ser estricto también
-   para `resumen`, hay que cambiar el test del plan.
+   idioma" se aplica a `titulo`, `cuerpo` y `alt`, y `resumen` admite ambos nulos (se traduce a cadena
+   vacía). Si el contrato debe ser estricto también para `resumen`, hay que cambiar el test del plan.
 2. **`src/env.d.ts` no estaba en la lista de archivos de la tarea 5**, pero la verificación 7 exige que
    no queden referencias a `FILAMENT_API`. Se reemplazó el bloque `ImportMetaEnv` por un comentario que
    deja constancia de que las variables del contenido se leen de `process.env` y no de `import.meta.env`.
@@ -61,6 +82,14 @@ módulo del que cuelgan los estilos globales de la página.
    defecto (`html: false`) y permite filtrar los atributos de enlace e imagen desde el renderizador. El
    filtrado de esquemas es de esta capa, no de la librería (markdown-it solo bloquea `javascript:`,
    `vbscript:`, `file:` y `data:` salvo imágenes).
+9. **Base de los escáneres.** `red-team-fuzzer` y `universal-pattern-detector` calculan el alcance con
+   `git merge-base HEAD origin/main`, que en esta rama es `d5b123c`: el punto de partida de
+   `feature/contenido-instantanea` sobre `main`. El alcance cubre, por tanto, **todos** los cambios de la
+   rama (31 archivos), no solo la última corrección. Se repitieron además con `--base d4e0a7e` (el commit
+   del plan) para acotar el alcance a los siete commits de implementación: 30 archivos, 0 hallazgos.
+10. **Hueco del contrato, no bloqueante.** `casosDesdeContenido` no rechaza dos casos con el mismo
+    `slug` dentro de `casos`: ambos caerían en la misma ruta. El contrato v1 no lo exige y el plan no lo
+    pide; queda para un plan posterior (lo mismo que el resto de vacíos del contrato).
 
 ## Fuera de alcance, sin tocar
 
@@ -78,4 +107,7 @@ ecb834d feat(contenido): esquema Zod del contrato de contenido v1
 4930168 feat(contenido): carga de la instantánea y casos por idioma
 4f15560 feat(contenido): publica los casos desde la instantánea firmada
 e6e9951 refactor(contenido): separa los pasos de verificación de la instantánea
+f7ed13e fix(contenido): exige un idioma presente en el texto alternativo de los medios
+abb3fb1 docs(contenido): corrige el modelo de seguridad de las variables del build
+d49aff7 docs(contenido): restaura el README y documenta el origen del contenido
 ```
