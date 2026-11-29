@@ -509,3 +509,234 @@ Hallazgos: 0 ALTO, 0 MEDIO, 0 BAJO
 
 Sin hallazgos (heurísticas limitadas: esto no certifica calidad ni seguridad).
 ### VERIFICAR fin tarea=final rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=1 cmd=npx vitest run tests/contenido/esquema-medios.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+ ❯ tests/contenido/esquema-medios.test.ts (2 tests | 1 failed) 21ms
+   ❯ texto alternativo de los medios (2)
+     × exige al menos un idioma presente 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contenido/esquema-medios.test.ts > texto alternativo de los medios > exige al menos un idioma presente
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/contenido/esquema-medios.test.ts:14:69
+     12|   it('exige al menos un idioma presente', () => {
+     13|     const medios = [{ ruta: 'medios/a.jpg', tipo: 'image/jpeg', alt: {…
+     14|     expect(EsquemaContenido.safeParse({ ...base, medios }).success).to…
+       |                                                                     ^
+     15|   });
+     16|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  20:48:29
+   Duration  410ms (import 65%, transform 20%, tests 10%, worker 5%)
+
+### VERIFICAR fin tarea=5 rojo=1 exit=1
+### VERIFICAR inicio tarea=5 rojo=0 cmd=npx vitest run tests/contenido/esquema-medios.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:49:13
+   Duration  429ms (import 57%, transform 32%, tests 6%, worker 4%)
+
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=0 cmd=npm test
+
+> portafolio@0.0.1 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+
+ Test Files  6 passed (6)
+      Tests  47 passed (47)
+   Start at  20:49:16
+   Duration  516ms (import 71%, tests 17%, transform 8%, worker 4%)
+
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=0 cmd=npm run build
+
+> portafolio@0.0.1 build
+> astro build
+
+20:49:26 [types] Generated 106ms
+20:49:26 [build] output: "static"
+20:49:26 [build] mode: "static"
+20:49:26 [build] directory: /home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/
+20:49:26 [build] Collecting build info...
+20:49:26 [build] ✓ Completed in 198ms.
+20:49:26 [build] Building static entrypoints...
+20:49:27 [vite] ✓ built in 971ms
+20:49:31 [vite] ✓ built in 4.01s
+20:49:31 [build] Rearranging server assets...
+
+ generating static routes 
+[contenido] sin CONTENIDO_DIR: se usan los casos locales de src/content/cases/ como respaldo.
+20:49:31   ├─ /cases/aislamiento-docker-rootless/index.html (+35ms) 
+20:49:31   ├─ /cases/portable-migrations-gate/index.html (+5ms) 
+20:49:31   ├─ /en/index.html (+14ms) 
+20:49:31   ├─ /index.html (+7ms) 
+20:49:31 ✓ Completed in 174ms.
+
+20:49:31 [build] ✓ Completed in 5.26s.
+20:49:31 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+20:49:31 [build] 4 page(s) built in 5.48s
+20:49:31 [build] Complete!
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=0 cmd=test -f dist/cases/aislamiento-docker-rootless/index.html && test -f dist/cases/portable-migrations-gate/index.html
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=1 cmd=CONTENIDO_EXIGIR=1 npm run build
+
+> portafolio@0.0.1 build
+> astro build
+
+20:49:44 [types] Generated 101ms
+20:49:44 [build] output: "static"
+20:49:44 [build] mode: "static"
+20:49:44 [build] directory: /home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/
+20:49:44 [build] Collecting build info...
+20:49:44 [build] ✓ Completed in 221ms.
+20:49:44 [build] Building static entrypoints...
+20:49:44 [vite] ✓ built in 794ms
+20:49:45 [vite] ✓ built in 610ms
+20:49:45 [build] Rearranging server assets...
+
+ generating static routes 
+[contenido] CONTENIDO_EXIGIR=1 y no hay CONTENIDO_DIR definido: no hay contenido para publicar.
+  Location:
+    /home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:64:26
+  Stack trace:
+    at file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/contenido_CfBowJeM.mjs:777:51
+    at Module.getStaticPaths (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/_slug__C9O0SI7n.mjs:13:16)
+    at callGetStaticPaths (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:36:33)
+    at async StaticPaths.getAll (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/runtime/prerender/static-paths.js:44:19)
+    at async StaticPaths.getAllWithMetadata (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/runtime/prerender/static-paths.js:63:38)
+### VERIFICAR fin tarea=5 rojo=1 exit=1
+### VERIFICAR inicio tarea=5 rojo=0 cmd=node scripts/instantanea-demo.mjs "$TMPDIR/inst-demo" && CONTENIDO_EXIGIR=1 CONTENIDO_DIR="$TMPDIR/inst-demo" CONTENIDO_CLAVE_PUBLICA="$TMPDIR/inst-demo.pub.pem" npm run build && test -f dist/cases/caso-demo/index.html && test -f dist/en/cases/caso-demo/index.html && test -f dist/cases/demo-english-only/index.html && grep -q "Caso de demostración" dist/cases/caso-demo/index.html
+Instantánea de demostración escrita en /tmp/inst-demo
+Clave pública en /tmp/inst-demo.pub.pem
+Para publicar con ella:
+  CONTENIDO_DIR=/tmp/inst-demo CONTENIDO_CLAVE_PUBLICA=/tmp/inst-demo.pub.pem npm run build
+
+> portafolio@0.0.1 build
+> astro build
+
+20:49:51 [types] Generated 164ms
+20:49:51 [build] output: "static"
+20:49:51 [build] mode: "static"
+20:49:51 [build] directory: /home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/
+20:49:51 [build] Collecting build info...
+20:49:51 [build] ✓ Completed in 308ms.
+20:49:51 [build] Building static entrypoints...
+20:49:52 [vite] ✓ built in 1.05s
+20:49:54 [vite] ✓ built in 1.79s
+20:49:54 [build] Rearranging server assets...
+
+ generating static routes 
+20:49:54   ├─ /cases/demo-english-only/index.html (+26ms) 
+20:49:54   ├─ /cases/caso-demo/index.html (+5ms) 
+20:49:54   ├─ /en/cases/caso-demo/index.html (+6ms) 
+20:49:54   ├─ /en/index.html (+15ms) 
+20:49:54   ├─ /index.html (+7ms) 
+20:49:54 ✓ Completed in 200ms.
+
+20:49:54 [build] ✓ Completed in 3.19s.
+20:49:54 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+20:49:54 [build] 5 page(s) built in 3.53s
+20:49:54 [build] Complete!
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=1 cmd=node scripts/instantanea-demo.mjs "$TMPDIR/inst-mala" && echo x >> "$TMPDIR/inst-mala/contenido.json" && CONTENIDO_DIR="$TMPDIR/inst-mala" CONTENIDO_CLAVE_PUBLICA="$TMPDIR/inst-mala.pub.pem" npm run build
+Instantánea de demostración escrita en /tmp/inst-mala
+Clave pública en /tmp/inst-mala.pub.pem
+Para publicar con ella:
+  CONTENIDO_DIR=/tmp/inst-mala CONTENIDO_CLAVE_PUBLICA=/tmp/inst-mala.pub.pem npm run build
+
+> portafolio@0.0.1 build
+> astro build
+
+20:49:59 [types] Generated 118ms
+20:49:59 [build] output: "static"
+20:49:59 [build] mode: "static"
+20:49:59 [build] directory: /home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/
+20:49:59 [build] Collecting build info...
+20:49:59 [build] ✓ Completed in 249ms.
+20:49:59 [build] Building static entrypoints...
+20:50:00 [vite] ✓ built in 1.02s
+20:50:01 [vite] ✓ built in 1.08s
+20:50:01 [build] Rearranging server assets...
+
+ generating static routes 
+[contenido] la instantánea de /tmp/inst-mala no es válida (hash_distinto): el hash de contenido.json no coincide con el declarado
+  Location:
+    /home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:64:16
+  Stack trace:
+    at file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/contenido_CfBowJeM.mjs:775:10
+    at async computeStaticPaths (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:64:16)
+    at async #getPathsForRoute (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/runtime/prerender/static-paths.js:98:23)
+    at async collectPrerenderMetadata (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/@astrojs/runtime/dist/internal/core/render-scope/collect.js:34:16)
+    at async generatePagesInBuildScope (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/build/generate.js:98:23)
+  Caused by:
+  el hash de contenido.json no coincide con el declarado
+    at comprobarArchivos (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/contenido_CfBowJeM.mjs:653:72)
+    at async cargarInstantanea (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/contenido_CfBowJeM.mjs:693:21)
+    at async Module.getStaticPaths (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/.prerender/chunks/_slug__C9O0SI7n.mjs:13:10)
+    at async callGetStaticPaths (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/core/render/route-cache.js:36:27)
+    at async StaticPaths.getAll (file:///home/cesar/ai-worktrees/portafolio-contenido-instantanea/node_modules/astro/dist/runtime/prerender/static-paths.js:44:19)
+### VERIFICAR fin tarea=5 rojo=1 exit=1
+### VERIFICAR inicio tarea=5 rojo=0 cmd=! grep -rn "FILAMENT_API\|lib/cms" src .env.example README.md
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=0 cmd=node scripts/check-dossier.mjs
+Engineering dossier: content, privacy and progressive UX guards passed.
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=5 rojo=0 cmd=PREV=$(mktemp -d /tmp/prev-contenido-XXXX) && git archive 4930168 | tar -x -C "$PREV" && ln -s "$PWD/node_modules" "$PREV/node_modules" && (cd "$PREV" && npm run build >/dev/null 2>&1) && diff <(sed -E "s#[A-Za-z0-9_/-]+\.[A-Za-z0-9_-]{8}\.css#BUNDLE.css#g" "$PREV/dist/cases/aislamiento-docker-rootless/index.html") <(sed -E "s#[A-Za-z0-9_/-]+\.[A-Za-z0-9_-]{8}\.css#BUNDLE.css#g" dist/cases/aislamiento-docker-rootless/index.html) && diff <(sed -E "s#[A-Za-z0-9_/-]+\.[A-Za-z0-9_-]{8}\.css#BUNDLE.css#g" "$PREV/dist/cases/portable-migrations-gate/index.html") <(sed -E "s#[A-Za-z0-9_/-]+\.[A-Za-z0-9_-]{8}\.css#BUNDLE.css#g" dist/cases/portable-migrations-gate/index.html) && echo "HTML de los casos existentes idéntico salvo el nombre del bundle CSS"; rc=$?; rm -rf "$PREV"; exit $rc
+HTML de los casos existentes idéntico salvo el nombre del bundle CSS
+### VERIFICAR fin tarea=5 rojo=0 exit=0
+### VERIFICAR inicio tarea=final rojo=0 cmd=red-team-fuzzer .
+red-team-fuzzer — escáner estático de patrones de seguridad (no hace fuzzing)
+Objetivo: /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+Alcance:  diff contra d5b123c252f6 · 31 archivos analizados
+Hallazgos: 0 ALTO, 0 MEDIO
+
+Resultado: sin hallazgos en las reglas estáticas (esto no prueba ausencia de vulnerabilidades).
+### VERIFICAR fin tarea=final rojo=0 exit=0
+### VERIFICAR inicio tarea=final rojo=0 cmd=universal-pattern-detector --with-semgrep .
+universal-pattern-detector — olores de código (heurísticas) + semgrep local opcional
+Objetivo: /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+Alcance:  diff contra d5b123c252f6 · 8 archivos analizados · semgrep: /home/cesar/.config/universal-pattern-detector/semgrep-rules.yml
+Hallazgos: 0 ALTO, 0 MEDIO, 0 BAJO
+
+Sin hallazgos (heurísticas limitadas: esto no certifica calidad ni seguridad).
+### VERIFICAR fin tarea=final rojo=0 exit=0
+### VERIFICAR inicio tarea=final rojo=0 cmd=red-team-fuzzer . --base d4e0a7e
+red-team-fuzzer — escáner estático de patrones de seguridad (no hace fuzzing)
+Objetivo: /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+Alcance:  diff contra d4e0a7e7c4c5 · 30 archivos analizados
+Hallazgos: 0 ALTO, 0 MEDIO
+
+Resultado: sin hallazgos en las reglas estáticas (esto no prueba ausencia de vulnerabilidades).
+### VERIFICAR fin tarea=final rojo=0 exit=0
+### VERIFICAR inicio tarea=final rojo=0 cmd=universal-pattern-detector --with-semgrep . --base d4e0a7e
+universal-pattern-detector — olores de código (heurísticas) + semgrep local opcional
+Objetivo: /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+Alcance:  diff contra d4e0a7e7c4c5 · 8 archivos analizados · semgrep: /home/cesar/.config/universal-pattern-detector/semgrep-rules.yml
+Hallazgos: 0 ALTO, 0 MEDIO, 0 BAJO
+
+Sin hallazgos (heurísticas limitadas: esto no certifica calidad ni seguridad).
+### VERIFICAR fin tarea=final rojo=0 exit=0
