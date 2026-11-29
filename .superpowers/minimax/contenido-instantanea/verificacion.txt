@@ -1,0 +1,37 @@
+### VERIFICAR inicio tarea=1 rojo=1 cmd=npx vitest run tests/contenido/esquema.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+ ❯ tests/contenido/esquema.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contenido/esquema.test.ts [ tests/contenido/esquema.test.ts ]
+Error: Cannot find module '../../src/lib/contenido/esquema' imported from /home/cesar/ai-worktrees/portafolio-contenido-instantanea/tests/contenido/esquema.test.ts
+ ❯ tests/contenido/esquema.test.ts:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { EsquemaContenido, EsquemaManifiesto, VERSION_ESQUEMA } from '…
+       | ^
+      3|
+      4| const caso = {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  20:08:58
+   Duration  320ms (worker 96%, environment 4%)
+
+### VERIFICAR fin tarea=1 rojo=1 exit=1
+### VERIFICAR inicio tarea=1 rojo=0 cmd=npx vitest run tests/contenido/esquema.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  20:09:18
+   Duration  574ms (import 56%, transform 32%, tests 8%, worker 3%)
+
+### VERIFICAR fin tarea=1 rojo=0 exit=0
