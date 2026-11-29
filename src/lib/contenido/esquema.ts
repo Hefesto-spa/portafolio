@@ -5,8 +5,8 @@
  * - `esquema` distinto de 1 es incompatible (el manifiesto se chequea aparte para
  *   poder distinguir `esquema_incompatible` de `manifiesto_invalido`).
  * - Campo bilingüe: objeto con `es` y `en`, cada uno texto no vacío o `null`.
- *   `titulo` y `cuerpo` exigen al menos un idioma presente; `resumen` puede estar
- *   vacío en ambos (se trata como cadena vacía).
+ *   Todo campo bilingüe exige al menos un idioma presente; la única excepción es
+ *   `resumen`, que puede estar vacío en ambos (se trata como cadena vacía).
  * - Las claves desconocidas se ignoran: el contrato crece sin romper.
  *
  * Todos los tipos se derivan con `z.infer`: no hay tipos escritos a mano en paralelo.
@@ -53,7 +53,7 @@ export const EsquemaMedio = z.object({
     .regex(/^medios\/[^\s]+$/, 'la ruta debe estar bajo medios/')
     .refine((ruta) => !ruta.split('/').includes('..'), 'la ruta no puede salir de medios/'),
   tipo: z.string().min(1),
-  alt: EsquemaBilingue,
+  alt: BilingueConIdioma,
 });
 
 export const EsquemaContenido = z.object({
