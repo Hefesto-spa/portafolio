@@ -740,3 +740,48 @@ Hallazgos: 0 ALTO, 0 MEDIO, 0 BAJO
 
 Sin hallazgos (heurísticas limitadas: esto no certifica calidad ni seguridad).
 ### VERIFICAR fin tarea=final rojo=0 exit=0
+### VERIFICAR inicio tarea=final rojo=0 cmd=npm test
+
+> portafolio@0.0.1 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+
+ Test Files  6 passed (6)
+      Tests  47 passed (47)
+   Start at  20:53:55
+   Duration  394ms (import 68%, tests 17%, transform 11%, worker 4%)
+
+### VERIFICAR fin tarea=final rojo=0 exit=0
+### VERIFICAR inicio tarea=final rojo=0 cmd=npm run build
+
+> portafolio@0.0.1 build
+> astro build
+
+20:53:57 [vite] Re-optimizing dependencies because vite config has changed
+20:53:57 [types] Generated 380ms
+20:53:57 [build] output: "static"
+20:53:57 [build] mode: "static"
+20:53:57 [build] directory: /home/cesar/ai-worktrees/portafolio-contenido-instantanea/dist/
+20:53:57 [build] Collecting build info...
+20:53:57 [build] ✓ Completed in 469ms.
+20:53:57 [build] Building static entrypoints...
+20:53:57 [vite] ✓ built in 577ms
+20:53:58 [vite] ✓ built in 176ms
+20:53:58 [build] Rearranging server assets...
+
+ generating static routes 
+[contenido] sin CONTENIDO_DIR: se usan los casos locales de src/content/cases/ como respaldo.
+20:53:58   ├─ /cases/aislamiento-docker-rootless/index.html (+26ms) 
+20:53:58   ├─ /cases/portable-migrations-gate/index.html (+5ms) 
+20:53:58   ├─ /en/index.html (+15ms) 
+20:53:58   ├─ /index.html (+9ms) 
+20:53:58 ✓ Completed in 124ms.
+
+20:53:58 [build] ✓ Completed in 961ms.
+20:53:58 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+20:53:58 [build] 4 page(s) built in 1.46s
+20:53:58 [build] Complete!
+### VERIFICAR fin tarea=final rojo=0 exit=0
