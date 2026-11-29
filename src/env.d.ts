@@ -1,7 +1,3 @@
-interface ImportMetaEnv {
-  readonly FILAMENT_API_URL?: string;
-  readonly FILAMENT_API_TOKEN?: string;
-}
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
-}
+// El contenido del sitio (CONTENIDO_DIR, CONTENIDO_CLAVE_PUBLICA, CONTENIDO_EXIGIR)
+// se lee de process.env durante el build y no de import.meta.env: la clave pública
+// del contrato no debe viajar al cliente. Ver src/lib/contenido/index.ts.
