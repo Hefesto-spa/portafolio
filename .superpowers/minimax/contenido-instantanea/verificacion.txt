@@ -110,3 +110,52 @@ Error: Cannot find module '../../src/lib/contenido/markdown' imported from /home
    Duration  314ms (transform 41%, import 35%, tests 18%, worker 5%)
 
 ### VERIFICAR fin tarea=3 rojo=0 exit=0
+### VERIFICAR inicio tarea=4 rojo=1 cmd=npx vitest run tests/contenido/instantanea.test.ts tests/contenido/casos.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+ ❯ tests/contenido/instantanea.test.ts (0 test)
+ ❯ tests/contenido/casos.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contenido/casos.test.ts [ tests/contenido/casos.test.ts ]
+Error: Cannot find module '../../src/lib/contenido/casos' imported from /home/cesar/ai-worktrees/portafolio-contenido-instantanea/tests/contenido/casos.test.ts
+ ❯ tests/contenido/casos.test.ts:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { casosDesdeContenido, rutaDeCaso } from '../../src/lib/conteni…
+       | ^
+      3| import { EsquemaContenido } from '../../src/lib/contenido/esquema';
+      4| import { casoDemo } from './ayuda';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/contenido/instantanea.test.ts [ tests/contenido/instantanea.test.ts ]
+Error: Cannot find module '../../src/lib/contenido/instantanea' imported from /home/cesar/ai-worktrees/portafolio-contenido-instantanea/tests/contenido/instantanea.test.ts
+ ❯ tests/contenido/instantanea.test.ts:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { cargarInstantanea } from '../../src/lib/contenido/instantanea…
+       | ^
+      3| import { ErrorDeInstantanea } from '../../src/lib/contenido/verificar';
+      4| import { claves, contenidoDemo, escribirInstantanea } from './ayuda';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  20:12:16
+   Duration  319ms (worker 94%, environment 6%)
+
+### VERIFICAR fin tarea=4 rojo=1 exit=1
+### VERIFICAR inicio tarea=4 rojo=0 cmd=npx vitest run tests/contenido/instantanea.test.ts tests/contenido/casos.test.ts
+
+ RUN  v5.1.2 /home/cesar/ai-worktrees/portafolio-contenido-instantanea
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  20:12:26
+   Duration  421ms (import 59%, transform 26%, tests 10%, worker 4%)
+
+### VERIFICAR fin tarea=4 rojo=0 exit=0
