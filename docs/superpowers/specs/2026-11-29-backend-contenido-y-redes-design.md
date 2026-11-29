@@ -117,7 +117,8 @@ de graduación**: el compose es portable y el paso es de configuración cuando C
  ┌──────────────────────────────────────────────────┐
  │ portafolio-backend (Laravel 13 + Filament 5)      │──salida HTTPS──▶ api.linkedin.com
  │  · /admin  (VPN + MFA)                            │──salida HTTPS──▶ graph.facebook.com / rupload
- │  · /api/v1 (Bearer de solo lectura, IP del runner)│──salida HTTPS──▶ R2 (medios públicos efímeros)
+ │  · exporta instantánea firmada del contenido      │──salida HTTPS──▶ R2 privado (instantánea, respaldos)
+ │  · /api/v1/ingesta (solo el generador local)      │──salida HTTPS──▶ R2 público efímero (medios de Instagram)
  │  · /mcp    (Bearer con alcance mcp)               │──salida HTTPS──▶ api.github.com (dispatch)
  │  · Postgres · Redis/Horizon · scheduler           │
  │                                                   │
@@ -126,11 +127,18 @@ de graduación**: el compose es portable y el paso es de configuración cuando C
  │                                                   │
  │ runner CI del Xeon (repo PRIVADO portafolio-backend)
  │  · checkout de buguenocesar92/portafolio@main     │
- │  · astro build leyendo /api/v1 por la VPN         │──wrangler──▶ Cloudflare Pages ──▶ visitantes
+ │  · descarga la instantánea de R2, verifica firma  │
+ │  · astro build                                    │──wrangler──▶ Cloudflare Pages ──▶ visitantes
  └──────────────────────────────────────────────────┘
 ```
 
-No hay API pública ni túnel de Cloudflare: el único consumidor de la API es el runner, que está dentro de la red.
+No hay API pública ni túnel de Cloudflare, y **el build no habla con el backend**: lee una instantánea.
+
+**Por qué instantánea y no «el runner lee por la VPN» (cambio respecto de la orden, verificado el 29-nov).** Las VMs
+de CI del Xeon usan red de usuario de QEMU y una tabla nftables (`ci-xeon/instalar-host.sh:81-106`) les rechaza a
+propósito todo destino privado, incluido `100.64.0.0/10` (Tailscale) y el propio host; la instalación incluso lo
+prueba. Es una barrera de seguridad deliberada y compartida con el CI municipal: no se abre una excepción para
+esto. La instantánea da además un perímetro mejor: el backend no expone ninguna ruta de lectura de contenido.
 
 ### 6.1 Repos
 - **`buguenocesar92/portafolio-backend` (nuevo, privado):** proyecto generado con
@@ -156,37 +164,35 @@ pisando el contenido real. Regla: **solo el workflow `publicar-sitio.yml` del re
 - En el repo público se elimina `deploy.yml` (Cloudflare y GitHub Pages) y queda `quality.yml` en runners de
   GitHub. Ningún secreto vive en el repo público.
 - César desactiva los despliegues automáticos por Git del proyecto `cesarbugueno-dev` en Cloudflare Pages (§14).
-- **Compuerta de contenido:** si el backend no responde, o devuelve menos elementos publicados que el último
-  despliegue bueno sin que haya un borrado registrado, el workflow **falla y no despliega**. El respaldo en
-  Markdown queda solo para desarrollo local.
-- El backend guarda un **manifiesto de despliegue** (SHA del sitio, conteo por recurso, fecha) que el workflow
-  confirma tras desplegar; contra él se compara la compuerta. Los borrados y archivados quedan en la bitácora del
-  backend y el manifiesto esperado los descuenta.
-- **Aislamiento del build.** El código de `main` y sus dependencias npm son código de terceros corriendo dentro
-  de la red: (1) `npm ci --ignore-scripts` con el lockfile; (2) dos jobs: *construir* (tiene el Bearer de lectura,
-  no tiene el token de Cloudflare) y *desplegar* (recibe solo `dist/` como artefacto, tiene el token de Cloudflare,
-  no instala `node_modules` ni ve el Bearer); (3) el backend solo acepta de la IP del runner las rutas `/api/v1`
-  (`/admin` y `/mcp` le responden 404), además del alcance del token.
+- **Instantánea.** Al cambiar contenido publicado (con la espera de 60 s), el backend escribe en un bucket
+  **privado** de R2 `instantaneas/<fecha>-<hash>/` con `contenido.json` (todo lo publicado, ya validado), los medios
+  del sitio y `manifiesto.json` (versión del esquema, conteo por recurso, hash de cada archivo, fecha), firmado con
+  Ed25519. La clave privada vive solo en el backend; la pública va commiteada en el repo del sitio. Un puntero
+  `actual.json` firmado indica la instantánea vigente. Se conservan las 30 últimas.
+- **Compuerta de contenido:** el build falla y no despliega si falta la instantánea, la firma o un hash no
+  verifican, la versión del esquema no es la esperada, la validación con Zod falla, o la fecha del manifiesto es
+  anterior a la del último despliegue (protege contra reponer una instantánea vieja). El respaldo en Markdown
+  queda solo para desarrollo local.
+- **Aislamiento del build.** El código de `main` y sus dependencias npm son código de terceros: (1)
+  `npm ci --ignore-scripts` con el lockfile; (2) dos jobs: *construir* (credencial de R2 de **solo lectura** del
+  prefijo `instantaneas/`, sin token de Cloudflare) y *desplegar* (recibe solo `dist/` como artefacto, tiene el
+  token de Cloudflare, no instala `node_modules`). Ninguno de los dos puede alcanzar el backend.
 - El sondeo del SHA usa un token de GitHub de solo lectura de contenido del repo público (sin token el límite es
-  de 60 consultas por hora). Un push a `main` solo llega por PR revisado por César; el sondeo no añade otra
-  compuerta porque `main` ya es la rama de producción.
+  de 60 consultas por hora). Un push a `main` solo llega por PR revisado por César.
 - `dossier-preview.yml` se conserva en runners de GitHub, sin secretos.
-- **Por probar (fase 0):** que la VM de CI del Xeon alcance el backend por Tailscale y con qué IP de origen llega.
-  El token `read:ssg` se ata a esa IP solo si es estable; si no, a la subred de las VMs. Plan B si no hay ruta: el
-  backend exporta una instantánea firmada del contenido a un bucket privado de R2 y el build la descarga.
 
 ### 6.3 Seguridad del perímetro
 - El contenedor publica su puerto **solo en la IP de Tailscale del Xeon** (no en `0.0.0.0`), y además
   `HEFESTO_ADMIN_VPN_ONLY=true` y `HEFESTO_API_REQUIRE_TUNNEL_OR_VPN=true`. Dos candados independientes.
 - HTTPS con certificado de Tailscale (`tailscale cert`) sobre el nombre MagicDNS: hace falta para los retornos OAuth.
-- Tokens de la API, cada uno con su alcance y su hash SHA-256 en base: `read:ssg` (runner, solo lectura de
-  contenido publicado), `mcp` (skill) e `ingesta` (generador de §10: solo crea `Hito`, `Medio` y `Pieza` en
-  borrador; no lee tokens ni cambia estados).
-- `allowed_resources` lista explícitamente los recursos de contenido. Los modelos de canales, tokens, cola y
-  filtro **nunca** entran en la API automática; hay un test que lo fija.
-- MFA: segundo factor que no dependa de correo saliente (TOTP o llave), porque el Xeon no tiene SMTP confirmado.
-  El plan verifica primero si `hefesto-laravel-mfa` lo ofrece; si no, se implementa TOTP en el proyecto. El código
-  por correo del scaffold no es alternativa aceptada.
+- La API automática de solo lectura del scaffold queda **apagada** (`HEFESTO_HEADLESS_API_ENABLED=false`): nadie
+  la consume. Hay dos tokens, cada uno con su alcance y su hash SHA-256 en base: `mcp` (skill) e `ingesta`
+  (generador de §10: solo crea `Hito`, `Medio` y `Pieza` en borrador; no lee tokens ni cambia estados).
+- El exportador de la instantánea parte de una lista cerrada de recursos de contenido y solo de registros
+  `publicado`. Los modelos de canales, tokens, cola y filtro **nunca** entran; hay un test que lo fija.
+- MFA: **TOTP implementado en el proyecto**, con códigos de recuperación, porque el Xeon no tiene SMTP confirmado.
+  Verificado el 29-nov: `hefesto-laravel-mfa` (develop) solo ofrece correo (obligatorio), Telegram y WhatsApp, sin
+  TOTP ni llaves; y el MFA del scaffold es código por correo. Ninguno de los dos sirve aquí tal cual.
 - Respaldo: volcado diario cifrado de Postgres y de los medios originales a R2 privado, con una restauración de
   prueba antes de dar la fase 1 por cerrada.
 
@@ -207,11 +213,12 @@ pisando el contenido real. Regla: **solo el workflow `publicar-sitio.yml` del re
 - El PDF del CV lo genera el build de Astro (Playwright sobre `/cv`), no el backend.
 - Cualquier `Proyecto`, `Caso`, `Entrada` o cambio de CV publicado puede ser origen de una `Pieza` (§8.1).
 - Cuerpos en **Markdown**, renderizados en el build de Astro. No viaja HTML del backend al sitio.
-- Estados `borrador → publicado → archivado`; la API solo entrega `publicado`.
-- En Astro: `src/lib/cms.ts` se refactoriza a `src/lib/contenido/` con un cliente único, validación con Zod de toda
-  respuesta, y tipos derivados de los esquemas Zod. Rutas nuevas: `/proyectos/[slug]`, `/bitacora/[slug]`, `/cv`
+- Estados `borrador → publicado → archivado`; la instantánea solo lleva `publicado`.
+- En Astro: `src/lib/cms.ts` se refactoriza a `src/lib/contenido/`: lee la instantánea (o el respaldo local en
+  desarrollo), verifica firma y hashes, valida todo con Zod y deriva los tipos de esos esquemas. Rutas nuevas: `/proyectos/[slug]`, `/bitacora/[slug]`, `/cv`
   (y sus espejos `/en/`). Las pantallas nuevas del sitio se muestran a César antes de integrarse.
-- Los medios del sitio se copian al build (quedan en Pages); el backend nunca sirve archivos a visitantes.
+- Los medios del sitio viajan en la instantánea y se copian al build (quedan en Pages); el backend nunca sirve
+  archivos a visitantes.
 
 ## 8. Publicación en redes
 
@@ -349,8 +356,8 @@ de integrarse.
 
 | Fase | Contenido | Depende de |
 |---|---|---|
-| **0. Pruebas de humo** | (a) la VM de CI alcanza el backend por Tailscale; (b) token de «Share on LinkedIn» en `/rest/posts`; (c) publicación de Instagram visible con la app en modo desarrollo; (d) subida reanudable para imágenes | (b)–(d): cuentas de César |
-| **1. Backend y contenido** | generar el proyecto, perímetro, MFA, modelos de §7, API, migración de los casos actuales, cliente Astro con Zod, rutas nuevas, `publicar-sitio.yml`, retiro de `deploy.yml`, respaldo | 0(a) |
+| **0. Pruebas de humo** | (a) resuelto: la VM de CI no alcanza el backend, se usa instantánea; (b) token de «Share on LinkedIn» en `/rest/posts`; (c) publicación de Instagram visible con la app en modo desarrollo; (d) subida reanudable para imágenes | (b)–(d): cuentas de César |
+| **1. Backend y contenido** | generar el proyecto, perímetro, TOTP, modelos de §7, exportador de instantánea firmada, migración de los casos actuales, lector Astro con Zod, rutas nuevas, `publicar-sitio.yml`, retiro de `deploy.yml`, respaldo | bucket R2 privado solo para la prueba de extremo a extremo |
 | **2. Cola y canales** | modelos de §8, adaptadores con dobles de prueba, OAuth, vigilancia de tokens, filtro de §9, pantalla de aprobación | 1; cuentas de César para la prueba real |
 | **3. Generación** | hitos, redactor con IA, capturas, GIF, `MotorDeVideo` mínimo | 2 |
 | **4. MCP y skill** | servidor MCP, skill | 2 |
@@ -382,8 +389,9 @@ La fase 1 no depende de ninguna cuenta externa y puede empezar ya.
 **Cloudflare**
 1. Proyecto `cesarbugueno-dev` de Pages: desactivar los despliegues automáticos por Git (producción y vista
    previa), para que solo despliegue el workflow del repo privado.
-2. Crear dos buckets de R2: uno privado (respaldos) y uno público para medios efímeros de Instagram, con dominio
-   propio (p. ej. `m.cesarbugueno.dev`). Token de R2 acotado a esos buckets, entregado por la carga de secretos.
+2. Crear dos buckets de R2: uno privado (instantáneas del contenido y respaldos) y uno público para medios efímeros de Instagram, con dominio
+   propio (p. ej. `m.cesarbugueno.dev`). Credenciales de R2 por la carga de secretos: escritura en ambos buckets (backend) y **solo lectura** del
+   prefijo `instantaneas/` del privado (secreto del repo privado, para el build).
 3. Token de API de Cloudflare con permiso de despliegue en Pages para ese proyecto, guardado como secreto del
    repo **privado** (y retirado del público).
 4. No hace falta túnel de Cloudflare en este diseño.
@@ -406,11 +414,14 @@ La fase 1 no depende de ninguna cuenta externa y puede empezar ya.
 8. Segundo factor sin dependencia de correo saliente (§6.3).
 9. El respaldo en Markdown sale del despliegue de producción y el contrato de contenido cambia (cabecera, §7).
 10. Imágenes por plantilla, sin modelos generadores de imágenes (§10).
+11. El build lee una instantánea firmada en R2 en vez de consultar el backend por la VPN, porque el CI del Xeon
+    bloquea a propósito el acceso de sus VMs a la red privada (§6).
+12. TOTP propio del proyecto: ni el scaffold ni `hefesto-laravel-mfa` lo traen (§6.3).
 
 ## 16. Riesgos abiertos
 
-- **Disponibilidad del Xeon:** sus cuelgues atrasan publicaciones y despliegues. Mitigado con la tolerancia de 6 h
-  y con que el sitio estático no depende del backend para servir.
+- **Disponibilidad del Xeon:** sus cuelgues atrasan publicaciones y la exportación de contenido nuevo. Mitigado
+  con la tolerancia de 6 h; el sitio y sus reconstrucciones no dependen de que el backend esté arriba.
 - **Términos de LinkedIn:** incluso con aprobación manual, programar publicaciones por API es una lectura
   favorable, no una autorización expresa. El riesgo es de la cuenta personal de César.
 - **Filtro por OCR:** no ve logos, rostros ni datos en gráficos. La procedencia es la defensa real.
