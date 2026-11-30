@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../data/site';
+import { serializarJsonLd } from '../lib/seo/jsonld';
 
 interface Props {
   title: string;
@@ -79,4 +80,4 @@ const jsonLd =
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 
-<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script type="application/ld+json" set:html={serializarJsonLd(jsonLd)} />
