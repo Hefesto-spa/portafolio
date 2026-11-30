@@ -14,7 +14,7 @@
  *   6. archivo declarado que falta o cambia → archivo_faltante / hash_distinto
  *   7. archivo presente y no declarado      → archivo_no_declarado
  */
-import { createHash, verify as verificarFirma } from 'node:crypto';
+import { createHash, createPublicKey, verify as verificarFirma } from 'node:crypto';
 import { lstat, readFile, readdir } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { EsquemaManifiesto, VERSION_ESQUEMA, type Manifiesto } from './esquema';
@@ -27,8 +27,20 @@ export type CodigoDeError =
   | 'ruta_invalida'
   | 'archivo_faltante'
   | 'hash_distinto'
+  | 'hash_no_coincide'
   | 'archivo_no_declarado'
   | 'contenido_invalido';
+
+/** Topes de lectura: se comprueban con `lstat` antes de leer nada. */
+export const MAX_BYTES_MANIFIESTO = 65_536;
+export const MAX_BYTES_FIRMA = 1_024;
+export const MAX_BYTES_ARCHIVO = 8_388_608;
+export const MAX_ENTRADAS = 2_000;
+
+/** Ruta o nombre apto para un mensaje: entrecomillado, sin saltos de línea y recortado. */
+function citar(texto: string): string {
+  return JSON.stringify(texto.slice(0, 200));
+}
 
 /** Error de verificación con un código estable (para CI y para el mensaje del build). */
 export class ErrorDeInstantanea extends Error {
@@ -72,16 +84,31 @@ async function resolverRuta(base: string, ruta: string): Promise<string | null> 
   return destino;
 }
 
-/** Paso 1: el manifiesto y su firma tienen que estar. */
+/** Lee un archivo regular acotado: el tamaño se mira con `lstat` antes de leerlo. */
+async function leerAcotado(ruta: string, tope: number): Promise<Buffer | 'grande'> {
+  const info = await lstat(ruta);
+  if (!info.isFile()) throw new Error('no es un archivo regular');
+  if (info.size > tope) return 'grande';
+  return readFile(ruta);
+}
+
+/** Paso 1: el manifiesto y su firma tienen que estar y respetar sus topes. */
 async function leerManifiestoYfirma(base: string): Promise<{ manifiesto: Buffer; firma: Buffer }> {
+  let manifiesto: Buffer | 'grande';
+  let firma: Buffer | 'grande';
   try {
-    return {
-      manifiesto: await readFile(join(base, 'manifiesto.json')),
-      firma: await readFile(join(base, 'manifiesto.sig')),
-    };
+    manifiesto = await leerAcotado(join(base, 'manifiesto.json'), MAX_BYTES_MANIFIESTO);
+    firma = await leerAcotado(join(base, 'manifiesto.sig'), MAX_BYTES_FIRMA);
   } catch {
-    throw new ErrorDeInstantanea('sin_manifiesto', `faltan manifiesto.json o manifiesto.sig en ${base}`);
+    throw new ErrorDeInstantanea('sin_manifiesto', `faltan manifiesto.json o manifiesto.sig en ${citar(base)}`);
   }
+  if (manifiesto === 'grande') {
+    throw new ErrorDeInstantanea('manifiesto_invalido', `manifiesto.json supera ${MAX_BYTES_MANIFIESTO} bytes`);
+  }
+  if (firma === 'grande') {
+    throw new ErrorDeInstantanea('firma_invalida', `manifiesto.sig supera ${MAX_BYTES_FIRMA} bytes`);
+  }
+  return { manifiesto, firma };
 }
 
 /**
@@ -92,7 +119,10 @@ function verificarFirmaManifiesto(manifiesto: Buffer, firma: Buffer, clavePublic
   let firmaValida = false;
   try {
     const bytes = Buffer.from(firma.toString('utf8').trim(), 'base64');
-    firmaValida = verificarFirma(null, manifiesto, clavePublicaPem, bytes);
+    if (clavePublicaPem.includes('PRIVATE KEY')) throw new Error('clave privada');
+    const clave = createPublicKey(clavePublicaPem);
+    if (clave.asymmetricKeyType !== 'ed25519') throw new Error('la clave no es Ed25519');
+    firmaValida = verificarFirma(null, manifiesto, clave, bytes);
   } catch {
     firmaValida = false;
   }
@@ -133,46 +163,58 @@ function leerManifiesto(manifiesto: Buffer): Manifiesto {
 async function validarRutas(base: string, archivos: Record<string, string>): Promise<void> {
   for (const ruta of Object.keys(archivos)) {
     if ((await resolverRuta(base, ruta)) === null) {
-      throw new ErrorDeInstantanea('ruta_invalida', `ruta declarada inválida: ${ruta}`);
+      throw new ErrorDeInstantanea('ruta_invalida', `ruta declarada inválida: ${citar(ruta)}`);
     }
   }
 }
 
-/** Paso 6: cada archivo declarado tiene que estar y coincidir con su sha256. */
-async function comprobarArchivos(base: string, archivos: Record<string, string>): Promise<void> {
+/** Paso 6: cada archivo declarado tiene que estar y coincidir con su sha256. Devuelve los bytes verificados. */
+async function comprobarArchivos(base: string, archivos: Record<string, string>): Promise<Map<string, Buffer>> {
+  const leidos = new Map<string, Buffer>();
   for (const [ruta, hash] of Object.entries(archivos)) {
     const destino = join(base, ruta);
     let info;
     try {
       info = await lstat(destino);
     } catch {
-      throw new ErrorDeInstantanea('archivo_faltante', `archivo declarado que no existe: ${ruta}`);
+      throw new ErrorDeInstantanea('archivo_faltante', `archivo declarado que no existe: ${citar(ruta)}`);
     }
     if (!info.isFile()) {
-      throw new ErrorDeInstantanea('archivo_faltante', `archivo declarado que no es un archivo regular: ${ruta}`);
+      throw new ErrorDeInstantanea('archivo_faltante', `archivo declarado que no es un archivo regular: ${citar(ruta)}`);
+    }
+    if (info.size > MAX_BYTES_ARCHIVO) {
+      throw new ErrorDeInstantanea('hash_no_coincide', `el archivo ${citar(ruta)} supera ${MAX_BYTES_ARCHIVO} bytes`);
     }
     const bytes = await readFile(destino);
     const real = createHash('sha256').update(bytes).digest('hex');
     if (real !== hash) {
-      throw new ErrorDeInstantanea('hash_distinto', `el hash de ${ruta} no coincide con el declarado`);
+      throw new ErrorDeInstantanea('hash_distinto', `el hash de ${citar(ruta)} no coincide con el declarado`);
     }
+    leidos.set(ruta, bytes);
   }
+  return leidos;
 }
 
 /** Paso 7: nada fuera del manifiesto: la instantánea no puede traer archivos de colado. */
 async function comprobarSinColados(base: string, archivos: Record<string, string>): Promise<void> {
   const entradas = await readdir(base, { withFileTypes: true, recursive: true });
+  if (entradas.length > MAX_ENTRADAS) {
+    throw new ErrorDeInstantanea('archivo_no_declarado', `el directorio tiene más de ${MAX_ENTRADAS} entradas`);
+  }
   for (const entrada of entradas) {
     if (entrada.isDirectory()) continue;
     const relativa = relative(base, join(entrada.parentPath, entrada.name));
     if (relativa === 'manifiesto.json' || relativa === 'manifiesto.sig') continue;
     if (Object.prototype.hasOwnProperty.call(archivos, relativa)) continue;
-    throw new ErrorDeInstantanea('archivo_no_declarado', `archivo presente y no declarado en el manifiesto: ${relativa}`);
+    throw new ErrorDeInstantanea('archivo_no_declarado', `archivo presente y no declarado en el manifiesto: ${citar(relativa)}`);
   }
 }
 
-/** Verifica y devuelve el manifiesto. Lanza ErrorDeInstantanea; nunca devuelve un resultado parcial. */
-export async function verificarInstantanea(dir: string, clavePublicaPem: string): Promise<Manifiesto> {
+/** Verifica y devuelve el manifiesto junto con los bytes ya verificados de cada archivo declarado. */
+export async function verificarInstantaneaConBytes(
+  dir: string,
+  clavePublicaPem: string,
+): Promise<{ manifiesto: Manifiesto; archivos: Map<string, Buffer> }> {
   const base = resolve(dir);
 
   const { manifiesto: manifiestoBytes, firma: firmaBytes } = await leerManifiestoYfirma(base);
@@ -180,8 +222,13 @@ export async function verificarInstantanea(dir: string, clavePublicaPem: string)
   const manifiesto = leerManifiesto(manifiestoBytes);
 
   await validarRutas(base, manifiesto.archivos);
-  await comprobarArchivos(base, manifiesto.archivos);
+  const archivos = await comprobarArchivos(base, manifiesto.archivos);
   await comprobarSinColados(base, manifiesto.archivos);
 
-  return manifiesto;
+  return { manifiesto, archivos };
+}
+
+/** Verifica y devuelve el manifiesto. Lanza ErrorDeInstantanea; nunca devuelve un resultado parcial. */
+export async function verificarInstantanea(dir: string, clavePublicaPem: string): Promise<Manifiesto> {
+  return (await verificarInstantaneaConBytes(dir, clavePublicaPem)).manifiesto;
 }
