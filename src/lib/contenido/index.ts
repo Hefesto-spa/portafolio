@@ -48,7 +48,7 @@ async function leerClavePublica(): Promise<string> {
   } catch {
     throw new ErrorDeInstantanea(
       'firma_invalida',
-      `no se pudo leer la clave pública de contenido en ${ruta}`,
+      `no se pudo leer la clave pública de contenido en ${JSON.stringify(ruta.slice(0, 200))}`,
     );
   }
 }
@@ -91,6 +91,8 @@ let cache: Promise<CaseStudy[]> | undefined;
 /** Devuelve todos los casos, más recientes primero. */
 export function getCases(): Promise<CaseStudy[]> {
   cache ??= (async () => {
+    // Se evalúa siempre: un valor desconocido de CONTENIDO_EXIGIR aborta también con CONTENIDO_DIR definido.
+    const exigir = debeExigir(process.env.CONTENIDO_EXIGIR);
     const dir = valorEnv('CONTENIDO_DIR');
 
     if (dir) {
@@ -109,7 +111,7 @@ export function getCases(): Promise<CaseStudy[]> {
       }
     }
 
-    if (debeExigir(process.env.CONTENIDO_EXIGIR)) {
+    if (exigir) {
       throw new Error(
         '[contenido] CONTENIDO_EXIGIR activo y no hay CONTENIDO_DIR definido: no hay contenido para publicar.',
       );
