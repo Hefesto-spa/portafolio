@@ -1,5 +1,5 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -91,5 +91,20 @@ describe('verificarInstantaneaConBytes', () => {
     expect(manifiesto.esquema).toBe(1);
     expect([...archivos.keys()]).toEqual(['contenido.json']);
     expect(archivos.get('contenido.json')!.toString('utf8')).toBe(texto);
+  });
+});
+
+describe('mensajes sin ruta', () => {
+  it('sin_manifiesto no revela la ruta del directorio', async () => {
+    const { publica, privada } = claves();
+    const dir = escribirInstantanea({ 'contenido.json': contenidoDemo() }, privada);
+    rmSync(join(dir, 'manifiesto.sig'));
+    try {
+      await verificarInstantanea(dir, publica);
+      throw new Error('debió fallar');
+    } catch (e) {
+      expect((e as ErrorDeInstantanea).codigo).toBe('sin_manifiesto');
+      expect((e as Error).message).not.toContain(dir);
+    }
   });
 });

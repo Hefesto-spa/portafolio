@@ -101,7 +101,7 @@ async function leerManifiestoYfirma(base: string): Promise<{ manifiesto: Buffer;
     manifiesto = await leerAcotado(join(base, 'manifiesto.json'), MAX_BYTES_MANIFIESTO);
     firma = await leerAcotado(join(base, 'manifiesto.sig'), MAX_BYTES_FIRMA);
   } catch {
-    throw new ErrorDeInstantanea('sin_manifiesto', `faltan manifiesto.json o manifiesto.sig en ${citar(base)}`);
+    throw new ErrorDeInstantanea('sin_manifiesto', 'faltan manifiesto.json o manifiesto.sig en el directorio de la instantánea');
   }
   if (manifiesto === 'grande') {
     throw new ErrorDeInstantanea('manifiesto_invalido', `manifiesto.json supera ${MAX_BYTES_MANIFIESTO} bytes`);
