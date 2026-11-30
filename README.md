@@ -52,9 +52,10 @@ Variables de entorno (rutas del entorno de build, leídas de `process.env`, sin 
 | ------------------------- | -------------------------------------------------------------------------------------------- |
 | `CONTENIDO_DIR`           | Directorio de la instantánea. Si está definido, el contenido viene de ahí y no hay respaldo. |
 | `CONTENIDO_CLAVE_PUBLICA` | Ruta al PEM de la clave pública. Por omisión `config/contenido-clave-publica.pem`.           |
-| `CONTENIDO_EXIGIR`        | Con `1` no hay respaldo: el build falla si falta `CONTENIDO_DIR`.                            |
+| `CONTENIDO_EXIGIR`        | Con `1`, `true` o `yes` no hay respaldo: el build falla si falta `CONTENIDO_DIR`. `0`, `false`, `no` o vacío lo desactivan; cualquier otro valor aborta el build. |
+| `CONTENIDO_NO_ANTERIOR_A` | Fecha ISO (opcional). Rechaza instantáneas cuyo `generado_en` sea anterior (contra reposición de una versión vieja). |
 
-Sin `CONTENIDO_DIR` (y sin `CONTENIDO_EXIGIR=1`) el sitio usa como respaldo los Markdown de
+Sin `CONTENIDO_DIR` (y sin `CONTENIDO_EXIGIR` activo) el sitio usa como respaldo los Markdown de
 `src/content/cases/*.md`.
 
 Para probar el build con una instantánea de demostración (datos inventados, nada se escribe

@@ -4,7 +4,8 @@
  * Con `CONTENIDO_DIR` el contenido viene de una instantánea firmada (se
  * verifica la firma y los hashes): si algo falla, el build aborta. Sin
  * `CONTENIDO_DIR` se usa el respaldo local de `src/content/cases/*.md`, salvo
- * que `CONTENIDO_EXIGIR=1` (build sin respaldo: aborta).
+ * que `CONTENIDO_EXIGIR` esté activo (1, true o yes; build sin respaldo: aborta). Un valor desconocido
+ * también aborta. `CONTENIDO_NO_ANTERIOR_A` (fecha ISO) rechaza instantáneas más antiguas.
  *
  * Las variables son rutas del entorno de build: se leen de `process.env` y por
  * eso no llevan prefijo `PUBLIC_` (ese prefijo publica valores al cliente).
@@ -13,7 +14,8 @@
 import type { MarkdownInstance } from 'astro';
 import { readFile } from 'node:fs/promises';
 import { casosDesdeContenido, rutaDeCaso, type CaseLang, type CaseStudy, type Criticality } from './casos';
-import { cargarInstantanea } from './instantanea';
+import { debeExigir } from './entorno';
+import { cargarInstantaneaVerificada } from './instantanea';
 import { ErrorDeInstantanea } from './verificar';
 
 export type { CaseStudy, CaseLang, Criticality } from './casos';
@@ -94,20 +96,22 @@ export function getCases(): Promise<CaseStudy[]> {
     if (dir) {
       try {
         const clave = await leerClavePublica();
-        const contenido = await cargarInstantanea(dir, clave);
+        const { contenido } = await cargarInstantaneaVerificada(dir, clave, {
+          noAnteriorA: valorEnv('CONTENIDO_NO_ANTERIOR_A'),
+        });
         return casosDesdeContenido(contenido);
       } catch (e) {
         const codigo = e instanceof ErrorDeInstantanea ? e.codigo : 'desconocido';
         throw new Error(
-          `[contenido] la instantánea de ${dir} no es válida (${codigo}): ${(e as Error).message}`,
+          `[contenido] la instantánea configurada no es válida (${codigo}): ${(e as Error).message}`,
           { cause: e },
         );
       }
     }
 
-    if (valorEnv('CONTENIDO_EXIGIR') === '1') {
+    if (debeExigir(process.env.CONTENIDO_EXIGIR)) {
       throw new Error(
-        '[contenido] CONTENIDO_EXIGIR=1 y no hay CONTENIDO_DIR definido: no hay contenido para publicar.',
+        '[contenido] CONTENIDO_EXIGIR activo y no hay CONTENIDO_DIR definido: no hay contenido para publicar.',
       );
     }
 
