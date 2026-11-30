@@ -42,7 +42,7 @@ const markdownIt = new MarkdownIt({ html: false, linkify: false, typographer: fa
 markdownIt.renderer.rules.link_open = (tokens, idx, options, env, slf) => {
   const token = tokens[idx];
   const href = token.attrGet('href');
-  if (href !== null && !urlPermitida(href)) {
+  if (href !== null && !urlPermitida(String(href))) {
     token.attrs = (token.attrs ?? []).filter(([nombre]) => nombre !== 'href');
   }
   return slf.renderToken(tokens, idx, options);
@@ -57,7 +57,7 @@ markdownIt.renderer.rules.image = (tokens, idx, options, env, slf) => {
     if (alt) alt[1] = slf.renderInlineAsText(token.children ?? [], options, env);
   }
   const src = token.attrGet('src');
-  if (src !== null && !urlPermitida(src)) {
+  if (src !== null && !urlPermitida(String(src))) {
     token.attrs = (token.attrs ?? []).filter(([nombre]) => nombre !== 'src');
   }
   return slf.renderToken(tokens, idx, options);
