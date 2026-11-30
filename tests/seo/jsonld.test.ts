@@ -4,12 +4,12 @@ import { serializarJsonLd } from '../../src/lib/seo/jsonld';
 describe('serializarJsonLd', () => {
   const malicioso = {
     headline: '</script><script>alert(1)</script>',
-    description: 'a & b <!-- c -->     ]]>',
+    description: 'a & b <!-- c --> \u2028 \u2029 ]]>',
   };
 
   it('no deja ningún carácter capaz de cerrar o abrir marcado', () => {
     const salida = serializarJsonLd(malicioso);
-    expect(salida).not.toMatch(/[<>&  ]/);
+    expect(salida).not.toMatch(/[<>&\u2028\u2029]/);
     expect(salida.toLowerCase()).not.toContain('</script');
   });
 
