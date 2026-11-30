@@ -29,7 +29,8 @@ export type CodigoDeError =
   | 'hash_distinto'
   | 'hash_no_coincide'
   | 'archivo_no_declarado'
-  | 'contenido_invalido';
+  | 'contenido_invalido'
+  | 'instantanea_antigua';
 
 /** Topes de lectura: se comprueban con `lstat` antes de leer nada. */
 export const MAX_BYTES_MANIFIESTO = 65_536;

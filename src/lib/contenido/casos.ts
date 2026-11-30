@@ -6,6 +6,7 @@
  */
 import type { Contenido } from './esquema';
 import { renderizarMarkdown } from './markdown';
+import { ErrorDeInstantanea } from './verificar';
 
 export type Criticality = 'low' | 'medium' | 'high' | 'critical';
 export type CaseLang = 'es' | 'en';
@@ -70,6 +71,14 @@ export function casosDesdeContenido(contenido: Contenido): CaseStudy[] {
         source: 'cms',
       });
     }
+  }
+
+  const rutas = new Set<string>();
+  for (const caso of salida) {
+    if (rutas.has(caso.href)) {
+      throw new ErrorDeInstantanea('contenido_invalido', `dos casos comparten la ruta ${JSON.stringify(caso.href)}`);
+    }
+    rutas.add(caso.href);
   }
 
   return salida.sort(
