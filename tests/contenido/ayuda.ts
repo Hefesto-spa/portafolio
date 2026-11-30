@@ -27,6 +27,21 @@ export interface Opciones {
   esquema?: number;
   /** Entradas extra o sobrescritas del mapa `archivos` del manifiesto (ruta → hash). */
   archivosManifiesto?: Record<string, string>;
+  /** Fuerza `generado_en` del manifiesto. */
+  generadoEn?: string;
+  /** Fuerza `conteo.casos` del manifiesto. */
+  conteoCasos?: number;
+}
+
+/** Cuenta los casos de un `contenido.json` (1 si no es JSON con un arreglo `casos`). */
+function contarCasos(datos: string | Buffer | undefined): number {
+  if (datos === undefined) return 1;
+  try {
+    const crudo = JSON.parse(datos.toString('utf8')) as { casos?: unknown };
+    return Array.isArray(crudo.casos) ? crudo.casos.length : 1;
+  } catch {
+    return 1;
+  }
 }
 
 /** Escribe una instantánea firmada en un directorio temporal y devuelve su ruta. */
@@ -45,9 +60,9 @@ export function escribirInstantanea(
   }
   const manifiesto = JSON.stringify({
     esquema: opciones.esquema ?? 1,
-    generado_en: '2026-11-29T12:00:00Z',
+    generado_en: opciones.generadoEn ?? '2026-11-29T12:00:00Z',
     archivos: { ...hashes, ...(opciones.archivosManifiesto ?? {}) },
-    conteo: { casos: 1 },
+    conteo: { casos: opciones.conteoCasos ?? contarCasos(archivos['contenido.json']) },
   });
   writeFileSync(join(dir, 'manifiesto.json'), manifiesto);
   writeFileSync(join(dir, 'manifiesto.sig'), sign(null, Buffer.from(manifiesto), privada).toString('base64'));
