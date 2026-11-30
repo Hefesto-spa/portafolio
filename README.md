@@ -1,45 +1,49 @@
-# Astro Starter Kit: Minimal
+# Portafolio
+
+Sitio personal estático: página de inicio y casos de estudio, en español e inglés. Se genera con Astro y se publica
+en Cloudflare Pages.
+
+**Estado:** en producción desde `main`. El lector de contenido firmado descrito abajo está listo, pero el sitio
+publicado sigue generándose desde los Markdown del repositorio hasta que el build reciba las variables `CONTENIDO_*`.
+
+## Requisitos e instalación
+
+- Node.js `>=22.23.4` (el CI usa Node 24).
 
 ```sh
-npm create astro@latest -- --template minimal
+npm ci
+npm run dev      # servidor local en localhost:4321
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Versiones
 
-## 🚀 Project Structure
+Instaladas según `package-lock.json` (verificado 2026-11-30):
 
-Inside of your Astro project, you'll see the following folders and files:
+| Paquete | Versión |
+| --- | --- |
+| astro | 7.4.12 |
+| react / react-dom | 19.3.1 |
+| tailwindcss | 4.3.3 |
+| zod | 4.6.7 |
+| three | 0.186.1 |
+| gsap | 3.15.0 |
+| vitest | 5.1.2 |
+| typescript | 5.9.3 |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Comandos
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Genera el sitio en `./dist/` |
+| `npm run preview` | Sirve el build local |
+| `npm test` | Pruebas unitarias (Vitest) |
+| `npm run typecheck` | Chequeo de tipos (`tsc --noEmit`) |
+| `npm run check:motion` | Revisa las reglas de animación |
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+**Pruebas:** 90 en 11 archivos, todas en verde (contadas con `npx vitest run` el 2026-11-30).
 
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm test`                | Runs the unit test suite (Vitest)                |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 📦 Contenido del sitio
+## Contenido del sitio
 
 Los casos de estudio llegan al build como una **instantánea firmada**: un directorio con
 `manifiesto.json` (firmado con Ed25519), `manifiesto.sig` y `contenido.json`. El build
@@ -69,6 +73,18 @@ CONTENIDO_DIR=/tmp/inst-demo CONTENIDO_CLAVE_PUBLICA=/tmp/inst-demo.pub.pem npm 
 Las rutas de los casos se calculan según el idioma: `/cases/<slug>/` y, para la versión en
 inglés de un caso que también existe en español, `/en/cases/<slug>/`.
 
-## 👀 Want to learn more?
+## Despliegue y CI
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Workflow | Cuándo corre | Qué hace |
+| --- | --- | --- |
+| `quality.yml` | PR que toca `src/`, `scripts/` o `package*.json` | Pruebas y build |
+| `dossier-preview.yml` | PR que toca `src/`, `scripts/` o `package*.json` | Revisión visual en navegador |
+| `deploy.yml` | Push a `main`, a mano o por el evento `cms-updated` | Build y publicación en Cloudflare Pages (proyecto `cesarbugueno-dev`) |
+
+**Fusionar a `main` publica el sitio.** Las credenciales de despliegue viven como secretos del repositorio.
+
+## Documentación
+
+- [`docs/PENDIENTE.md`](docs/PENDIENTE.md): lo que falta y quién lo lleva.
+- [`CHANGELOG.md`](CHANGELOG.md): cambios por fecha.
+- [`docs/FASE-2-PORTAFOLIO.md`](docs/FASE-2-PORTAFOLIO.md) y los dossiers de `docs/`: diseño editorial y visual.
