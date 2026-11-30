@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
-    "check:motion": "node scripts/check-motion.mjs"
+    "check:motion": "node scripts/check-motion.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.0",
@@ -38,6 +39,7 @@
   },
   "devDependencies": {
     "@types/three": "^0.186.0",
+    "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
 }
