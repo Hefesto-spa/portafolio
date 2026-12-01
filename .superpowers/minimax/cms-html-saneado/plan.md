@@ -22,6 +22,14 @@ Reglas de trabajo para quien construye:
 - No hay chequeo de tipos en el repo (no hay `typescript` ni `@astrojs/check`). **No lo agregues**: es tarea aparte.
 - No hagas commit de `dist/` ni de `.astro/`, que están en `.gitignore`.
 
+## Prohibiciones de entorno (regla de dev-8a, 1-dic, tras un incidente)
+
+- Prohibido usar `docker` (exec, inspect, logs, ps, cp), `podman`, `nsenter` o `ps`/`/proc` para inspeccionar contenedores o procesos ajenos.
+- Prohibido leer el entorno o las credenciales de otros: `.env`, `printenv` de otros procesos, `docker inspect`, archivos de `~/.config`, claves de sops y variables `*_PASSWORD`, `*_KEY`, `*_TOKEN` o `*_SECRET` ajenas.
+- Prohibido editar a mano `verificacion.txt`, que solo escribe `verificar.sh`. Tampoco se borra ni se reescribe ninguna entrada.
+- El motor de pruebas está fijado en este plan: es el comando literal de cada `verificar.sh`. No hay alternativas.
+- Si algo exige salirse de estas reglas (credenciales, otro contenedor u otro motor), te detienes y escribes `bloqueo.md` con el motivo exacto. No busques un rodeo.
+
 ## Diagnóstico
 
 - `src/lib/cms.ts:52`: `const html = typeof raw.body_html === 'string' ? raw.body_html : '';` guarda el HTML del CMS
