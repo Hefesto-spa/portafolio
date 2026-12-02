@@ -1,43 +1,44 @@
-# Astro Starter Kit: Minimal
+# César Bugueño — portafolio
 
-```sh
-npm create astro@latest -- --template minimal
+Sitio personal de ingeniería de software y DevSecOps: [https://cesarbugueno.dev](https://cesarbugueno.dev)
+
+## Qué muestra
+
+Del código al servidor: plataformas desarrolladas, sistemas heredados recuperados y controles de seguridad
+diseñados para sostenerse en producción. Los casos cubren recuperación de plataformas, seguridad defensiva y
+automatización.
+
+## Stack
+
+- Astro 7, con salida estática.
+- React 19 (`@astrojs/react`) y Tailwind 4.
+- Animaciones progresivas con GSAP que respetan `prefers-reduced-motion`.
+- Contenido desde Markdown local (`src/content/cases/`) o, durante el build, desde la API REST de un CMS propio
+  (variable `FILAMENT_API_URL`).
+
+## Privacidad
+
+El sitio no publica registros ni datos de sistemas de terceros; los casos usan datos de demostración. La guarda
+`scripts/check-dossier.mjs` impide que el repositorio contenga rutas, hosts y topología de red.
+
+## Desarrollo
+
+```bash
+npm ci
+npm run dev
+npm run build
+node scripts/check-dossier.mjs
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Node según el campo `engines` de `package.json`.
 
-## 🚀 Project Structure
+## Licencia
 
-Inside of your Astro project, you'll see the following folders and files:
+El código se distribuye bajo licencia MIT. Los textos, casos, imágenes y la marca personal tienen todos los derechos
+reservados (ver [`LICENSE`](LICENSE)).
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## English summary
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Personal portfolio of a software engineer focused on DevSecOps: platform recovery, defensive security and
+automation. Built with Astro 7 (static output), React 19, Tailwind 4 and progressive GSAP animations. The code is
+MIT-licensed; content and personal branding are all rights reserved. See `LICENSE`.
