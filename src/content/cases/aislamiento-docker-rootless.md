@@ -5,7 +5,7 @@ category: Architecture
 criticality: high
 title: "Islas Docker Rootless: aislamiento multi-tenant sin privilegios"
 summary: "Por qué cada sistema vive en su propio UID POSIX con un dockerd rootless, y qué superficie de ataque elimina."
-stack: [Docker Rootless, SOPS, Linux, Tailscale]
+stack: [Docker Rootless, SOPS, Linux, VPN]
 publishedAt: 2026-10-28
 ---
 
