@@ -22,6 +22,8 @@ jobs:
         run: node scripts/check-dossier.mjs
       - name: Unit tests
         run: npm test
+      - name: Type check
+        run: npm run typecheck
       - name: Astro production build
         run: npm run build
       - name: Check dist for secrets

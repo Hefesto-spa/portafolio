@@ -12,7 +12,7 @@
     "astro": "astro",
     "test": "vitest run",
     "check:motion": "node scripts/check-motion.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "astro sync && tsc --noEmit"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.0",
