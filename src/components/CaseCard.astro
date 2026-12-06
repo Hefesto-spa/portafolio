@@ -1,5 +1,5 @@
 ---
-import type { CaseStudy } from '../lib/cms';
+import type { CaseStudy } from '../lib/contenido';
 import { ui, type Lang } from '../i18n/ui';
 
 interface Props { case: CaseStudy; lang: Lang }
@@ -20,7 +20,7 @@ const crit = {
     <span class="ml-auto text-slate-500">{c.readingMinutes} {t.minRead}</span>
   </div>
   <h3 class="mt-4 text-lg font-semibold text-slate-100">
-    <a href={`/cases/${c.slug}/`} class="after:absolute after:inset-0 focus-visible:outline-none">{c.title}</a>
+    <a href={c.href} class="after:absolute after:inset-0 focus-visible:outline-none">{c.title}</a>
   </h3>
   <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{c.summary}</p>
   <ul class="mt-4 flex flex-wrap gap-2">
