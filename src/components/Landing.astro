@@ -3,7 +3,7 @@ import '../styles/dossier.css';
 import '../styles/dossier-green.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { dossier, type DossierLang } from '../data/dossier';
-import { getCasesByLang } from '../lib/cms';
+import { getCasesByLang } from '../lib/contenido';
 interface Props { lang: DossierLang }
 const {lang}=Astro.props;
 const d=dossier[lang];
@@ -110,7 +110,7 @@ const counts: Record<string,number> = {all:d.projects.length,platform:2,security
           <p class="d-work__disclaimer">{d.caseDisclaimer}</p>
           {archive.length>0&&<div class="d-archive">
             <p class="d-label">{lang==='es'?'ARCHIVO / DOCUMENTACIÓN':'ARCHIVE / DOCUMENTATION'}</p>
-            <div>{archive.map(c=><a href={`/cases/${c.slug}/`}><span>{c.category}</span><strong>{c.title}</strong><span aria-hidden="true">↗</span></a>)}</div>
+            <div>{archive.map(c=><a href={c.href}><span>{c.category}</span><strong>{c.title}</strong><span aria-hidden="true">↗</span></a>)}</div>
           </div>}
         </div>
       </section>
