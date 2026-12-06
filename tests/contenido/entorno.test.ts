@@ -23,10 +23,10 @@ describe('debeExigir', () => {
     }
   });
 
-  it('index.ts usa debeExigir y no compara con la cadena exacta', async () => {
+  it('index.ts usa resolverOrigen y no compara con la cadena exacta', async () => {
     const { readFile } = await import('node:fs/promises');
     const fuente = await readFile('src/lib/contenido/index.ts', 'utf8');
-    expect(fuente).toContain('debeExigir(');
+    expect(fuente).toContain('resolverOrigen(');
     expect(fuente).not.toContain("=== '1'");
     expect(fuente).toContain('CONTENIDO_NO_ANTERIOR_A');
   });

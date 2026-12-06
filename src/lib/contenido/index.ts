@@ -14,7 +14,7 @@
 import type { MarkdownInstance } from 'astro';
 import { readFile } from 'node:fs/promises';
 import { casosDesdeContenido, rutaDeCaso, type CaseLang, type CaseStudy, type Criticality } from './casos';
-import { debeExigir } from './entorno';
+import { resolverOrigen } from './entorno';
 import { cargarInstantaneaVerificada } from './instantanea';
 import { ErrorDeInstantanea } from './verificar';
 
@@ -91,14 +91,14 @@ let cache: Promise<CaseStudy[]> | undefined;
 /** Devuelve todos los casos, más recientes primero. */
 export function getCases(): Promise<CaseStudy[]> {
   cache ??= (async () => {
-    // Se evalúa siempre: un valor desconocido de CONTENIDO_EXIGIR aborta también con CONTENIDO_DIR definido.
-    const exigir = debeExigir(process.env.CONTENIDO_EXIGIR);
-    const dir = valorEnv('CONTENIDO_DIR');
+    // `resolverOrigen` interpreta CONTENIDO_EXIGIR siempre: un valor desconocido
+    // aborta también con CONTENIDO_DIR definido.
+    const origen = resolverOrigen(process.env);
 
-    if (dir) {
+    if (origen.tipo === 'instantanea') {
       try {
         const clave = await leerClavePublica();
-        const { contenido } = await cargarInstantaneaVerificada(dir, clave, {
+        const { contenido } = await cargarInstantaneaVerificada(origen.dir, clave, {
           noAnteriorA: valorEnv('CONTENIDO_NO_ANTERIOR_A'),
         });
         return casosDesdeContenido(contenido);
@@ -111,7 +111,7 @@ export function getCases(): Promise<CaseStudy[]> {
       }
     }
 
-    if (exigir) {
+    if (origen.tipo === 'exigida') {
       throw new Error(
         '[contenido] CONTENIDO_EXIGIR activo y no hay CONTENIDO_DIR definido: no hay contenido para publicar.',
       );

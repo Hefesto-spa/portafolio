@@ -1,7 +1,7 @@
 import { rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ErrorDeInstantanea, verificarInstantanea } from '../../src/lib/contenido/verificar';
+import { ErrorDeInstantanea, MAX_ENTRADAS, verificarInstantanea } from '../../src/lib/contenido/verificar';
 import { claves, contenidoDemo, escribirInstantanea } from './ayuda';
 
 async function codigo(promesa: Promise<unknown>): Promise<string> {
@@ -81,5 +81,19 @@ describe('verificarInstantanea', () => {
     const dir = escribirInstantanea(archivos, k.privada);
     writeFileSync(join(dir, 'medios/colado.jpg'), 'x');
     expect(await codigo(verificarInstantanea(dir, k.publica))).toBe('archivo_no_declarado');
+  });
+
+  it('un directorio con más de MAX_ENTRADAS entradas → archivo_no_declarado', async () => {
+    const dir = escribirInstantanea(archivos, k.privada);
+    // El tope se comprueba antes de mirar los colados: un directorio enorme se
+    // rechaza aunque todos sus archivos esten declarados.
+    for (let i = 0; i < MAX_ENTRADAS; i += 1) {
+      writeFileSync(join(dir, `colado-${i}.txt`), 'x');
+    }
+    try {
+      expect(await codigo(verificarInstantanea(dir, k.publica))).toBe('archivo_no_declarado');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
