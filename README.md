@@ -1,10 +1,28 @@
-# Portafolio
+# César Bugueño — portafolio
 
-Sitio personal estático: página de inicio y casos de estudio, en español e inglés. Se genera con Astro y se publica
-en Cloudflare Pages.
+Sitio personal de ingeniería de software y DevSecOps: [https://cesarbugueno.dev](https://cesarbugueno.dev)
 
 **Estado:** en producción desde `main`. El lector de contenido firmado descrito abajo está listo, pero el sitio
 publicado sigue generándose desde los Markdown del repositorio hasta que el build reciba las variables `CONTENIDO_*`.
+
+## Qué muestra
+
+Del código al servidor: plataformas desarrolladas, sistemas heredados recuperados y controles de seguridad
+diseñados para sostenerse en producción. Los casos cubren recuperación de plataformas, seguridad defensiva y
+automatización.
+
+## Stack
+
+- Astro 7, con salida estática.
+- React 19 (`@astrojs/react`) y Tailwind 4.
+- Animaciones progresivas con GSAP que respetan `prefers-reduced-motion`.
+- Contenido desde una instantánea firmada (Ed25519) leída en el build (`CONTENIDO_DIR`), con respaldo en los
+  Markdown locales de `src/content/cases/`.
+
+## Privacidad
+
+El sitio no publica registros ni datos de sistemas de terceros; los casos usan datos de demostración. La guarda
+`scripts/check-dossier.mjs` impide que el repositorio contenga rutas, hosts y topología de red.
 
 ## Requisitos e instalación
 
@@ -14,6 +32,17 @@ publicado sigue generándose desde los Markdown del repositorio hasta que el bui
 npm ci
 npm run dev      # servidor local en localhost:4321
 ```
+
+## Desarrollo
+
+```bash
+npm ci
+npm run dev
+npm run build
+node scripts/check-dossier.mjs
+```
+
+Node según el campo `engines` de `package.json`.
 
 ## Versiones
 
@@ -75,10 +104,12 @@ inglés de un caso que también existe en español, `/en/cases/<slug>/`.
 
 ## Despliegue y CI
 
+El flujo es `develop` → `main` con release: las PR van a `develop` y de ahí sale la publicación.
+
 | Workflow | Cuándo corre | Qué hace |
 | --- | --- | --- |
-| `quality.yml` | PR que toca `src/`, `scripts/` o `package*.json` | Pruebas y build |
-| `dossier-preview.yml` | PR que toca `src/`, `scripts/` o `package*.json` | Revisión visual en navegador |
+| `quality.yml` | Toda PR | Guarda del dossier, pruebas unitarias, build y búsqueda de secretos en `dist/` |
+| `dossier-preview.yml` | PR que toca `src/`, `scripts/` o `package*.json` | Revisión visual en navegador (escritorio y móvil) |
 | `deploy.yml` | Push a `main`, a mano o por el evento `cms-updated` | Build y publicación en Cloudflare Pages (proyecto `cesarbugueno-dev`) |
 
 **Fusionar a `main` publica el sitio.** Las credenciales de despliegue viven como secretos del repositorio.
@@ -88,3 +119,14 @@ inglés de un caso que también existe en español, `/en/cases/<slug>/`.
 - [`docs/PENDIENTE.md`](docs/PENDIENTE.md): lo que falta y quién lo lleva.
 - [`CHANGELOG.md`](CHANGELOG.md): cambios por fecha.
 - [`docs/FASE-2-PORTAFOLIO.md`](docs/FASE-2-PORTAFOLIO.md) y los dossiers de `docs/`: diseño editorial y visual.
+
+## Licencia
+
+El código se distribuye bajo licencia MIT. Los textos, casos, imágenes y la marca personal tienen todos los derechos
+reservados (ver [`LICENSE`](LICENSE)).
+
+## English summary
+
+Personal portfolio of a software engineer focused on DevSecOps: platform recovery, defensive security and
+automation. Built with Astro 7 (static output), React 19, Tailwind 4 and progressive GSAP animations. The code is
+MIT-licensed; content and personal branding are all rights reserved. See `LICENSE`.
