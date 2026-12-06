@@ -1,6 +1,9 @@
 name: Quality — Astro Portfolio
 on:
   pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -8,7 +11,9 @@ permissions:
 
 jobs:
   astro:
-    runs-on: ubuntu-latest
+    # GitHub hospedado, version fija y no latest: el Xeon se apago (2-dic) y la
+    # politica de pines de la organizacion rechaza una imagen que cambia sola.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -33,3 +38,25 @@ jobs:
             echo "::error::Possible sensitive identifier in generated files"
             exit 1
           fi
+
+  # Agregador: el ruleset de la organizacion exige el check «CI listo».
+  # needs lleva TODOS los demas jobs de este workflow, asi que si alguien
+  # agrega un job sin sumarlo ahi, este agregador lo delata.
+  ci-listo:
+    name: CI listo
+    if: always()
+    needs: [astro]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Todos los jobs de CI terminaron en success o skipped
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTADOS; do
+            case "$r" in
+              success|skipped) ;;
+              *) echo "::error::un job de CI termino en $r"; exit 1 ;;
+            esac
+          done
