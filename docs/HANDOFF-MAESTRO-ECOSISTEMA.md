@@ -91,11 +91,11 @@ A continuación se incluye el código listo para copiar e integrar directamente 
 
 Añadir en `.env` de Hefesto Scaffolding:
 ```dotenv
-# Token que Astro envía en Authorization: Bearer <token> durante el build
-HEFESTO_SCAFFOLDING_API_TOKEN="hefesto_live_token_reemplazar_por_secreto_seguro"
+# Token que Astro envía en Authorization: Bearer <TU_TOKEN> durante el build
+HEFESTO_SCAFFOLDING_API_TOKEN="${HEFESTO_API_TOKEN:?}"
 
 # Opción A (Recomendada): Deploy Hook de Cloudflare Pages (proyecto hefesto-studio)
-CLOUDFLARE_PAGES_DEPLOY_HOOK_URL="https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/TU_HOOK_ID"
+CLOUDFLARE_PAGES_DEPLOY_HOOK_URL="https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/<TU_HOOK_ID>"
 
 # Opción B (Opcional): GitHub repository_dispatch
 GITHUB_DISPATCH_REPO="buguenocesar92/hefesto-studio-docker"
@@ -539,3 +539,100 @@ Route::prefix('v1')->group(function (): void {
 - **Prohibido hacer commits directos en `main`, `master` o `develop`** desde el árbol de trabajo principal sin aislamiento.
 - Para cualquier cambio futuro en `hefesto-studio-docker`, crear siempre un `git worktree` aislado en `/tmp/ai-worktrees/<id>` con rama `feature/<agente>-<tarea>`, o usar `HUMAN_OVERRIDE=1` únicamente cuando el usuario autorice explícitamente actualizar la rama de producción para despliegue en Cloudflare Pages.
 - **Conventional Commits obligatorios**: `feat:`, `fix:`, `chore:`, `security:`, `docs:`.
+
+---
+
+## 8. Evolución de `hefesto-scaffold`: Auto-API Filament + Zero-Exposure VPN/Tunnel + Preset `astro-react` + `CLI-Anything`
+
+El repositorio base del generador (`/home/cesar/Dev/personal/hefesto-scaffold`) ha evolucionado para automatizar de extremo a extremo la arquitectura **Headless Zero-Exposure** que impulsa al ecosistema de Hefesto Studio, eliminando la necesidad de codificar controladores REST manuales por cada entidad creada en Filament 5 y dotando al scaffold de un recomendador arquitectónico interactivo y agéntico (`CLI-Anything`).
+
+### 8.1 Diagrama de Arquitectura Zero-Exposure de Extremo a Extremo
+
+```mermaid
+flowchart LR
+    subgraph RedPrivada["Red Privada VPN (Tailscale 100.64.0.0/10)"]
+        Operador["Operador / Admin"]
+        Filament["Laravel 13 + Filament 5 (/admin)\nHEFESTO_ADMIN_VPN_ONLY=true"]
+        Inspector["FilamentResourceInspector +\nAutoFilamentApiController"]
+        Observer["AutoHeadlessRebuildObserver +\nCloudflareGitRebuilder"]
+    end
+
+    subgraph Perimetro["Doble Candado de Seguridad"]
+        Middleware["EnsureVpnOrTunnelAccess\n(VPN CIDR o CF-Access-Client-Id/Secret)\n+ HeadlessApiToken (Bearer SHA-256)"]
+    end
+
+    subgraph EdgeCloud["GitHub Actions & Cloudflare Pages (Node 24)"]
+        Dispatch["GitHub repository_dispatch\n(event_type: hefesto-scaffolding-updated)\n/ CF Pages Deploy Hook"]
+        AstroBuild["Astro 7 SSG + React 19\ngetStaticPaths() -> /src/pages/[resource]/[slug].astro"]
+        EdgeCDN["Cloudflare Edge Global\n(Sitio Estático + Islas React 19)"]
+    end
+
+    Operador -->|"1. Accede solo por VPN"| Filament
+    Filament -->|"2. Crea Resource o guarda registro"| Inspector
+    Filament -->|"3. Dispara evento saved/deleted"| Observer
+    Observer -->|"4. Webhook con debounce (60s)"| Dispatch
+    Dispatch -->|"5. Inicia build SSG"| AstroBuild
+    AstroBuild -->|"6. GET /api/v1/schema y /api/v1/resources/*\n(CF Tunnel + Bearer read:ssg)"| Middleware
+    Middleware --> Inspector
+    AstroBuild -->|"7. Publica HTML + Islas React 19"| EdgeCDN
+```
+
+### 8.2 Componentes Principales Incorporados en `hefesto-scaffold`
+
+1. **Perímetro Zero-Exposure (`EnsureVpnOrTunnelAccess`)**:
+   - Protege `/admin` para que **solo sea alcanzable desde la red VPN Tailscale** (`100.64.0.0/10` y CIDRs privados definidos en `HEFESTO_VPN_ALLOWED_CIDRS`) cuando `HEFESTO_ADMIN_VPN_ONLY=true`. El panel administrativo jamás queda expuesto a internet público.
+   - Permite que el builder de Cloudflare Pages / GitHub Actions consuma `/api/v1/*` mediante **Cloudflare Tunnel Service Tokens** (`CF-Access-Client-Id` y `CF-Access-Client-Secret`) o desde la propia VPN.
+2. **Introspección y Auto-API REST de Filament (`FilamentResourceInspector` + `AutoFilamentApiController`)**:
+   - Descubre automáticamente todos los `Resource` de Filament 5 (en `app/Filament/Resources`) y modelos Eloquent, exponiendo sin código manual:
+     - `GET /api/v1/schema`: Esquema completo de recursos, campos, tipos y metadatos.
+     - `GET /api/v1/resources/{resource}`: Listado paginado de registros publicados del recurso.
+     - `GET /api/v1/resources/{resource}/{slug}`: Detalle individual por `slug` o `id`.
+     - `POST /api/v1/rebuild`: Disparo manual de reconstrucción (requiere scope `write:cms`).
+   - Autenticación mediante modelo `HeadlessApiToken` (hash SHA-256 en tabla `headless_api_tokens` con scopes `read:ssg`, `write:cms`, `*`).
+3. **Observador Automático y Rebuilder Git/Cloudflare (`AutoHeadlessRebuildObserver` + `CloudflareGitRebuilder`)**:
+   - Al crear, actualizar o eliminar cualquier registro en Filament, el observador invoca `CloudflareGitRebuilder` (con *debounce* configurable en `HEFESTO_REBUILD_COOLDOWN_SECONDS=60`).
+   - Envía automáticamente `repository_dispatch` (`event_type: "hefesto-scaffolding-updated"`) al repositorio GitHub del frontend y/o dispara el Deploy Hook de Cloudflare Pages (`CLOUDFLARE_PAGES_DEPLOY_HOOK_URL`).
+4. **Preset `--frontend=astro-react` (Astro 7 + React 19 SSG Dinámico)**:
+   - Genera en `frontend/` una aplicación Astro 7 (`output: 'static'`) + React 19 + Tailwind CSS 4 con cliente tipado (`src/lib/hefesto-api.ts`), generación dinámica de rutas para cualquier entidad creada en Filament (`src/pages/[resource]/index.astro` y `src/pages/[resource]/[slug].astro` con `getStaticPaths()`), explorador interactivo en React 19 (`src/components/ResourceExplorer.tsx`) y workflow `.github/workflows/deploy-cloudflare-pages.yml`.
+5. **Recomendador de Arquitectura (`./scaffold architect`) y Arnés `CLI-Anything` (`cli-anything-hefesto`)**:
+   - Entrevista inteligente adaptativa para humanos y contrato JSON determinista para agentes de IA, capaz de recomendar la arquitectura óptima, generar el proyecto y aprovisionar la conexión con Cloudflare Pages y GitHub.
+
+### 8.3 Comandos de Referencia Rápida (`hefesto-scaffold` & `CLI-Anything`)
+
+```bash
+# 1. Entrevista interactiva de arquitectura (Modo Humano)
+./scaffold architect
+
+# 2. Consultar el esquema JSON de preguntas del arquitecto (Modo Agente / Sin TTY)
+./scaffold architect --esquema-preguntas --json
+
+# 3. Evaluar respuestas JSON, generar proyecto con preset astro-react y conectar Cloudflare/GitHub
+./scaffold architect \
+  --answers=respuestas.json \
+  --json \
+  --generar \
+  --nombre=mi-sitio-headless \
+  --destino=/tmp/mi-sitio-headless \
+  --conectar-cloudflare \
+  --github-repo=buguenocesar92/mi-sitio-headless \
+  --cf-project=mi-sitio-headless \
+  --api-url=https://panel.hefesto-studio.cl/api/v1
+
+# 4. Generar directamente un proyecto con el preset astro-react desde la CLI tradicional
+./scaffold nuevo mi-sitio-headless --frontend=astro-react --no-interactivo
+
+# 5. Gestionar tokens Bearer SHA-256 para compilación SSG de Astro (Artisan CLI)
+php artisan hefesto:api-token create astro-ssg --scopes=read:ssg --json
+php artisan hefesto:api-token list --json
+php artisan hefesto:api-token revoke astro-ssg --json
+
+# 6. Usar el arnés Python CLI-Anything (agent-harness) para agentes autónomos
+pip install -e ./agent-harness
+cli-anything-hefesto --json architect schema
+cli-anything-hefesto --json architect recommend --answers-file respuestas.json
+cli-anything-hefesto --json scaffold generate --name mi-sitio-headless --frontend astro-react
+cli-anything-hefesto --json token create --name astro-ssg --scopes read:ssg
+```
+
+> **Documentación detallada en `hefesto-scaffold`**: Ver `docs/ARQUITECTURA-HEADLESS-ASTRO-CLI-ANYTHING.md` dentro del repositorio de `hefesto-scaffold`.
+
