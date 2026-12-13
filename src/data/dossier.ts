@@ -137,7 +137,7 @@ export const dossier: Record<DossierLang,DossierContent> = {
       number:'03 / EXPERIENCIA',title:'Del backend a la plataforma.',
       description:'Trayectoria profesional en sistemas de negocio, portales públicos, productos propios y operación de infraestructura.',
       rows:[
-        {period:'2026 — HOY',role:'Software Engineering & DevSecOps',organization:'Ilustre Municipalidad de Graneros',text:'Desarrollo de sistemas, recuperación de plataformas y seguridad defensiva.'},
+        {period:'2026 — HOY',role:'Software Engineering & DevSecOps',organization:'Sector público · Gobierno local',text:'Desarrollo de sistemas, recuperación de plataformas y seguridad defensiva.'},
         {period:'2026 — HOY',role:'Fundador / Ingeniería',organization:'Hefesto Studio · En desarrollo',text:'Herramientas, arquitectura reproducible y soluciones de software.'},
         {period:'2024 — 2026',role:'Fundador / Full Stack',organization:'KraftDo',text:'SaaS y experiencias NFC/QR.'},
         {period:'2023 — 2024',role:'Backend Developer',organization:'Babel',text:'Servicios públicos e integraciones Laravel.'},
@@ -238,7 +238,7 @@ export const dossier: Record<DossierLang,DossierContent> = {
       number:'03 / EXPERIENCE',title:'From backend to platform engineering.',
       description:'Professional work spanning business systems, government portals, original products and infrastructure.',
       rows:[
-        {period:'2026 — NOW',role:'Software Engineering & DevSecOps',organization:'Municipality of Graneros',text:'Application development, platform recovery and defensive security.'},
+        {period:'2026 — NOW',role:'Software Engineering & DevSecOps',organization:'Public sector · Local government',text:'Application development, platform recovery and defensive security.'},
         {period:'2026 — NOW',role:'Founder / Engineering',organization:'Hefesto Studio · In development',text:'Tooling, reproducible architecture and software solutions.'},
         {period:'2024 — 2026',role:'Founder / Full Stack',organization:'KraftDo',text:'SaaS and NFC/QR experiences.'},
         {period:'2023 — 2024',role:'Backend Developer',organization:'Babel',text:'Public-facing services and Laravel integrations.'},
