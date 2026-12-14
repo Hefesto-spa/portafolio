@@ -13,6 +13,7 @@ export interface BlueprintLayer {
 export const ui = {
   es: {
     htmlLang: 'es-CL',
+    skipLink: 'Saltar al contenido',
     title: 'César Bugueño | Platform Engineer, Arquitecto Full-Stack y DevSecOps',
     description:
       'Factorías de software deterministas, islas Docker Rootless y respuesta táctica a incidentes. Portafolio de ingeniería de César Bugueño.',
@@ -49,6 +50,7 @@ export const ui = {
   },
   en: {
     htmlLang: 'en-US',
+    skipLink: 'Skip to content',
     title: 'César Bugueño | Platform Engineer, Full-Stack Architect & DevSecOps',
     description:
       'Deterministic software factories, Docker Rootless islands and tactical incident response. Engineering portfolio of César Bugueño.',
