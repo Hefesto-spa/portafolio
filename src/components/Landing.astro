@@ -1,6 +1,7 @@
 ---
 import '../styles/portafolio.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PosterHero from './hero/PosterHero.astro';
 import { portafolio } from '../data/portafolio';
 import { SITE } from '../data/site';
 import type { Lang } from '../i18n/ui';
@@ -52,9 +53,7 @@ const ecosistema = [
         <figure class="pf-hero__arte">
           <div class="pf-hero__lienzo">
             <div data-hero-escena></div>
-            <svg data-hero-poster aria-hidden="true" width="1600" height="1200" viewBox="0 0 400 300">
-              <path d="M80 190 L150 110 L330 110 L280 190 Z M80 190 V230 H280 V190 M280 230 L330 150 V110" fill="none" stroke="currentColor" stroke-width="2"></path>
-            </svg>
+            <PosterHero />
           </div>
           <figcaption>
             <button type="button" class="pf-boton" data-hero-pausa hidden aria-pressed="false" data-pausar={d.hero.pausar} data-reanudar={d.hero.reanudar}>{d.hero.pausar}</button>
@@ -199,6 +198,31 @@ const ecosistema = [
 </BaseLayout>
 
 <script>
+  import { escenaPermitida, leerCapacidades } from '../lib/hero/capacidad';
+
+  // three y gsap solo se descargan después del primer pintado y si el equipo lo permite.
+  async function encenderEscena() {
+    const contenedor = document.querySelector<HTMLElement>('[data-hero-escena]');
+    const poster = document.querySelector<SVGElement>('[data-hero-poster]');
+    const pausa = document.querySelector<HTMLButtonElement>('[data-hero-pausa]');
+    const seccion = document.querySelector<HTMLElement>('.pf-hero');
+    if (!contenedor || !poster || !pausa || !seccion || !escenaPermitida(leerCapacidades())) return;
+    const { montarEscena } = await import('../components/hero/escena');
+    const limpiar = montarEscena({
+      contenedor, poster, boton: pausa, seccion,
+      titulo: Array.from(seccion.querySelectorAll<HTMLElement>('.pf-hero-linea')),
+    });
+    window.addEventListener('pagehide', limpiar, { once: true });
+  }
+  const diferir = () => {
+    // Sin escena queda el póster: un fallo de descarga no rompe la página.
+    const encender = () => void encenderEscena().catch(() => {});
+    if ('requestIdleCallback' in window) requestIdleCallback(encender, { timeout: 2000 });
+    else setTimeout(encender, 200);
+  };
+  if (document.readyState === 'complete') diferir();
+  else window.addEventListener('load', diferir, { once: true });
+
   const menu = document.querySelector<HTMLDetailsElement>('[data-menu-movil]');
   if (menu) {
     menu.addEventListener('keydown', (e) => {
