@@ -1,55 +1,103 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-const browser=await chromium.launch({headless:true});
+const BASE=process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321';
+const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try {
-  const context=await browser.newContext({viewport:{width:1440,height:900}});
-  const page=await context.newPage();
+  // Escritorio ES, claro.
+  const claro=await browser.newContext({viewport:{width:1440,height:900},colorScheme:'light'});
+  const page=await claro.newPage();
   const errors=[];
-  page.on('pageerror', e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:4321/',{waitUntil:'networkidle'});
-  await page.getByRole('heading',{level:1}).waitFor();
-  assert.match(await page.getByRole('heading',{level:1}).innerText(),/CONSTRUYO/);
-  assert.equal(await page.locator('article.d-project').count(),5);
-  assert.equal(await page.locator('.d-filters').isVisible(),true,'Enhanced filters visible with JS');
-  await page.locator('button[data-filter="security"]').click();
-  assert.equal(await page.locator('article.d-project:visible').count(),2,'Security should filter two entries');
-  await page.locator('button[data-filter="infra"]').click();
-  assert.equal(await page.locator('article.d-project:visible').count(),1,'Infrastructure should filter one entry');
-  await page.locator('button[data-filter="all"]').click();
-  assert.equal(await page.locator('article.d-project:visible').count(),5,'All restores five entries');
-  const theme=await page.locator('.dossier-page').evaluate(el=>getComputedStyle(el).backgroundColor);
-  assert.equal(theme,'rgb(7, 17, 14)','The portfolio is dark green, not copper');
-  await page.locator('.d-project__details summary').first().click();
-  assert.equal(await page.locator('.d-project__details').first().evaluate(el=>el.open),true);
-  await page.locator('a.d-language').click();
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(BASE+'/',{waitUntil:'networkidle'});
+  assert.match(await page.getByRole('heading',{level:1}).innerText(),/Construyo/);
+  for (const id of ['casos','capacidades','ecosistema','trayectoria','contacto']) assert.equal(await page.locator('#'+id).count(),1,'falta #'+id);
+  assert.equal(await page.locator('header.pf-banda').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(34, 59, 89)','la banda usa la marca');
+  assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 246, 248)','body claro');
+  assert.equal(await page.locator('#casos').evaluate(el=>getComputedStyle(el).color),'rgb(26, 29, 36)','texto claro');
+  const det=page.locator('#casos details').first();
+  await det.locator('summary').click();
+  assert.equal(await det.evaluate(el=>el.open),true,'los detalles del caso abren');
+  await page.locator('header a[hreflang="en"]').first().click();
   await page.waitForURL('**/en/');
-  assert.match(await page.getByRole('heading',{level:1}).innerText(),/BUILD/);
-  assert.equal(await page.locator('article.d-project').count(),5);
+  assert.match(await page.getByRole('heading',{level:1}).innerText(),/Build/);
   assert.deepEqual(errors,[]);
 
-  const mobile=await browser.newContext({viewport:{width:390,height:844}});
-  const small=await mobile.newPage();
-  await small.goto('http://127.0.0.1:4321/',{waitUntil:'networkidle'});
-  const metrics=await small.evaluate(()=>({innerWidth,scrollWidth:document.documentElement.scrollWidth}));
-  assert.ok(metrics.scrollWidth <= metrics.innerWidth+2,'Horizontal overflow: '+JSON.stringify(metrics));
-  assert.equal(await small.locator('article.d-project').count(),5);
-  const mobileNav=small.locator('.d-mobile-nav');
-  assert.equal(await mobileNav.isVisible(),true,'Mobile navigation should be available');
-  await mobileNav.locator('summary').click();
-  assert.equal(await mobileNav.evaluate(el=>el.open),true,'Mobile menu opens without JS');
-  assert.ok(await mobileNav.getByRole('link',{name:'Contacto'}).isVisible());
-  await small.getByText('Ver decisiones de ingeniería').first().click();
-  assert.equal(await small.locator('.d-project__details').first().evaluate(el=>el.open),true);
+  // Escritorio, oscuro.
+  const oscuro=await browser.newContext({viewport:{width:1440,height:900},colorScheme:'dark'});
+  const dark=await oscuro.newPage();
+  await dark.goto(BASE+'/',{waitUntil:'networkidle'});
+  assert.equal(await dark.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(11, 15, 20)','body oscuro');
+  assert.equal(await dark.locator('#casos').evaluate(el=>getComputedStyle(el).color),'rgb(226, 232, 244)','texto oscuro');
 
-  const disabled=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
-  const noJs=await disabled.newPage();
-  await noJs.goto('http://127.0.0.1:4321/',{waitUntil:'domcontentloaded'});
-  assert.equal(await noJs.locator('article.d-project').count(),5);
-  assert.equal(await noJs.locator('.d-filters').isVisible(),false,'No-JS filters should not hide content');
-  await noJs.locator('.d-mobile-nav summary').click();
-  assert.equal(await noJs.locator('.d-mobile-nav').evaluate(el=>el.open),true,'Mobile menu native without JS');
-  await noJs.locator('.d-project__details summary').first().click();
-  assert.equal(await noJs.locator('.d-project__details').first().evaluate(el=>el.open),true);
-  await context.close();await mobile.close();await disabled.close();
-  console.log('Dossier E2E passed: ES/EN, work disclosure, no-JS, mobile overflow');
+  // Movimiento reducido: sin canvas, video solo con el botón.
+  const quieto=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const rm=await quieto.newPage();
+  await rm.goto(BASE+'/',{waitUntil:'networkidle'});
+  await rm.waitForTimeout(1500);
+  assert.equal(await rm.locator('canvas').count(),0,'sin escena con reduced motion');
+  const boton=rm.locator('button[aria-controls="video-nextia"]');
+  await boton.scrollIntoViewIfNeeded();
+  await rm.waitForTimeout(500);
+  assert.equal(await boton.getAttribute('aria-pressed'),'false','el video no arranca solo');
+  await boton.click();
+  await rm.waitForFunction(()=>document.querySelector('#video-nextia')?.paused===false,null,{timeout:10000});
+  assert.equal(await boton.getAttribute('aria-pressed'),'true','el botón reproduce');
+  await boton.click();
+  assert.equal(await boton.getAttribute('aria-pressed'),'false','el botón pausa');
+
+  // Escena: se fuerza hardware suficiente; solo se exige si el navegador tiene WebGL2.
+  const potente=await browser.newContext({viewport:{width:1440,height:900}});
+  await potente.addInitScript(()=>{
+    Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8});
+    Object.defineProperty(navigator,'deviceMemory',{get:()=>8});
+  });
+  const fx=await potente.newPage();
+  const errFx=[];
+  fx.on('pageerror',e=>errFx.push(e.message));
+  await fx.goto(BASE+'/',{waitUntil:'networkidle'});
+  const webgl2=await fx.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  if (webgl2) {
+    await fx.locator('[data-hero-escena] canvas').waitFor({timeout:10000});
+    assert.equal(await fx.locator('canvas').count(),1,'una sola escena');
+    const pausa=fx.locator('[data-hero-pausa]');
+    assert.equal(await pausa.isVisible(),true,'la pausa aparece al montar');
+    const antes=await pausa.getAttribute('aria-pressed');
+    await pausa.click();
+    assert.notEqual(await pausa.getAttribute('aria-pressed'),antes,'la pausa alterna');
+    assert.deepEqual(errFx,[]);
+  } else {
+    console.log('escena no verificable: sin WebGL2');
+  }
+  await potente.close();
+
+  // Móvil: sin desborde, menú que abre y cierra con Esc devolviendo el foco.
+  const movil=await browser.newContext({viewport:{width:390,height:844}});
+  const small=await movil.newPage();
+  await small.goto(BASE+'/',{waitUntil:'networkidle'});
+  const m=await small.evaluate(()=>({innerWidth,scrollWidth:document.documentElement.scrollWidth}));
+  assert.ok(m.scrollWidth<=m.innerWidth+2,'desborde horizontal: '+JSON.stringify(m));
+  const menu=small.locator('[data-menu-movil]');
+  assert.equal(await menu.isVisible(),true,'menú móvil visible');
+  await menu.locator('summary').click();
+  assert.equal(await menu.evaluate(el=>el.open),true,'el menú abre');
+  assert.ok(await menu.getByRole('link',{name:'Contacto'}).isVisible());
+  await small.keyboard.press('Escape');
+  assert.equal(await menu.evaluate(el=>el.open),false,'Esc cierra el menú');
+  assert.equal(await small.evaluate(()=>document.activeElement?.tagName),'SUMMARY','el foco vuelve al summary');
+  await menu.locator('summary').click();
+  const enlacesMenu=await menu.locator('nav a').count();
+  for (let i=0;i<=enlacesMenu;i++) await small.keyboard.press('Tab');
+  assert.equal(await menu.evaluate(el=>el.open),false,'al salir con Tab el menú se cierra');
+
+  // Sin JS: contenido, menú nativo, pausa oculta.
+  const sinJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  const noJs=await sinJs.newPage();
+  await noJs.goto(BASE+'/',{waitUntil:'domcontentloaded'});
+  await noJs.locator('[data-menu-movil] summary').click();
+  assert.equal(await noJs.locator('[data-menu-movil]').evaluate(el=>el.open),true,'menú nativo sin JS');
+  assert.equal(await noJs.locator('[data-hero-pausa]').isVisible(),false,'sin JS no hay botón de pausa');
+  assert.equal(await noJs.locator('button[aria-controls="video-nextia"]').isVisible(),false,'sin JS no hay botón de video');
+  assert.equal(await noJs.locator('[data-hero-poster]').isVisible(),true,'sin JS queda el póster');
+  await claro.close();await oscuro.close();await quieto.close();await movil.close();await sinJs.close();
+  console.log('Portada E2E: ES/EN, claro/oscuro, reduced motion, móvil, sin JS');
 } finally { await browser.close(); }

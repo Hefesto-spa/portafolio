@@ -5,31 +5,15 @@ import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const page=read('src/components/Landing.astro');
-const data=read('src/data/dossier.ts');
-const css=read('src/styles/dossier.css');
-const green=read('src/styles/dossier-green.css');
-assert.match(page, /<h1 id="d-main-heading"/);
-assert.match(page, /<details class="d-project__details">/);
+assert.match(page, /<h1 id="h-hero"/);
 assert.match(page, /getCasesByLang\(lang\)/);
-assert.match(page, /href="#work"/);
-assert.match(page, /href="#experience"/);
-assert.match(page, /href="#contact"/);
-assert.match(page, /bodyClass="dossier-page"/);
-assert.match(data, /Recuperar lo que otros dejaron atrás/);
-assert.match(data, /Recover what others left behind/);
-assert.match(data, /proyecto.*en evolución|en evolución/i);
-assert.match(data, /No se publican registros/);
-assert.match(css, /prefers-reduced-motion/);
-assert.match(page, /dossier-green.css/);
-assert.match(page, /data-project-filters/);
-assert.match(page, /d-mobile-nav/);
-assert.match(green, /#5ee294/i);
-assert.match(green, /#07110e/i);
-assert.doesNotMatch(page, /ForgeVisual|SecureVault|InfrastructureBlueprint3D/);
+assert.match(page, /data-menu-movil/);
+assert.match(page, /data-hero-escena/);
+assert.doesNotMatch(page, /dossier\.css|dossier-green\.css/);
 assert.doesNotMatch(page, /--security=strict/);
 // Higiene de repo público: sin rutas absolutas de usuario, direcciones privadas ni nombres de redes internas.
 const raiz = fileURLToPath(new URL('..', import.meta.url));
-const binario = /\.(ico|png|jpe?g|webp|avif|gif|woff2?|ttf|otf|eot|pdf|zip|gz)$/i;
+const binario = /\.(ico|png|jpe?g|webp|avif|gif|woff2?|ttf|otf|eot|pdf|zip|gz|webm|mp4)$/i;
 const revisados = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {cwd: raiz, encoding: 'utf8'})
   .split('\0')
   .filter(f => f && !binario.test(f))
@@ -57,4 +41,4 @@ for (const f of revisados) {
   }
 }
 assert.deepEqual(fugas, [], 'Repo público: sin rutas de usuario, direcciones privadas ni redes internas.\n' + fugas.join('\n'));
-console.log('Engineering dossier: content, privacy and progressive UX guards passed.');
+console.log('Portada: contenido, privacidad y guardas pasaron.');
