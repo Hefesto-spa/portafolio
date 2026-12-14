@@ -1,0 +1,25 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Main.dc.html": {"expand": "fill", "h": 5600, "title": "Escritorio · ES", "w": 1440, "x": 0, "y": 0},
+    "Movil.dc.html": {"h": 3900, "title": "Móvil · ES", "w": 390, "x": 1520, "y": 0},
+    "Movimiento.dc.html": {"h": 1500, "title": "Hero: secuencia GSAP + Three.js", "w": 1280, "x": 1990, "y": 0}
+  },
+  "createdOnFiles": {"at": "2026-12-11T00:07:00Z", "v": 1},
+  "designSystems": [
+    {"artifact": "c3cb5099-6964-45fe-861f-33f17f4541bc", "copiedAt": "2026-12-11T00:06:12Z", "namespace": "hefesto-ui", "title": "Hefesto UI", "version": "1796857806-7566"}
+  ],
+  "launch": {"view": "canvas"},
+  "notes": {
+    "pendientes": {
+      "fill": "orange",
+      "size": 24,
+      "text": "Pendiente de César (no inventado):\n• Foto o retrato propio: el sitio no tiene ninguna.\n• Video propio de un caso (hoy solo existe el loop del hero de Next-IA).\n• Captura o video de Next-IA Sitios; confirmar que sitios.next-ia.cl está publicado.\n• Correo de contacto público y LinkedIn (site.ts los deja en null).\n• laravel-anonimizacion pasó a privado en Hefesto-spa: el enlace del sitio actual da 404.\n• Trayectoria: el empleador público queda solo como «Sector público». Confirmar.\n• KraftDo aparece como «producto NFC/QR propio, hoy parte de Hefesto». Confirmar.\nDominio cesarbugueno.dev: confirmado en public/CNAME y astro.config.mjs.",
+      "w": 520, "x": 1990, "y": 1600
+    }
+  },
+  "order": ["Main.dc.html", "Movil.dc.html", "Movimiento.dc.html"],
+  "pages": [],
+  "title": "Portafolio César · rediseño"
+}

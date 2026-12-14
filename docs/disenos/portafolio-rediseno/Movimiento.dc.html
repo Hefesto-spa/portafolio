@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hero: secuencia de movimiento</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ds/hefesto-ui/tokens.css">
+<link rel="stylesheet" href="./ds/hefesto-ui/components/bundle.css">
+<script src="./ds/hefesto-ui/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-hf-theme="dark" style="width:1280px;box-sizing:border-box;padding:56px;font-family:var(--hf-font-sans);background:var(--hf-bg);color:var(--hf-text)">
+<h1 style="margin:0;font-size:44px;font-weight:800;letter-spacing:-.03em">Un solo momento: el lingote se forja y se templa.</h1>
+<p style="margin:14px 0 0;max-width:62em;font-size:17px;line-height:1.6;color:var(--hf-muted)">La escena Three.js y la tipografía GSAP comparten una línea de tiempo de 2,4 s. Después queda quieta, salvo una rotación lenta que el botón «Pausar escena» detiene. El título nunca empieza invisible: es el LCP.</p>
+<ol style="margin:40px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+<li style="background:var(--hf-surface);border-radius:var(--hf-radius-lg);overflow:hidden;border-top:4px solid var(--hf-brand-primary)">
+<div style="background:var(--hf-brand-dark);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center"><svg width="200" height="140" viewBox="0 0 200 140" aria-hidden="true"><g fill="#7a8ba8"><circle cx="20" cy="30" r="3"></circle><circle cx="60" cy="110" r="3"></circle><circle cx="95" cy="18" r="3"></circle><circle cx="140" cy="90" r="3"></circle><circle cx="180" cy="40" r="3"></circle><circle cx="110" cy="70" r="3"></circle><circle cx="35" cy="80" r="3"></circle><circle cx="165" cy="120" r="3"></circle></g></svg></div>
+<div style="padding:20px"><p style="margin:0;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-brand-accent)">0,0 s</p><h2 style="margin:6px 0 0;font-size:19px">Mineral</h2><p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--hf-muted)">HTML pintado con el póster. Título ya visible. El canvas aparece encima del póster cuando WebGL está listo.</p></div>
+</li>
+<li style="background:var(--hf-surface);border-radius:var(--hf-radius-lg);overflow:hidden;border-top:4px solid var(--hf-brand-ember)">
+<div style="background:var(--hf-brand-dark);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center"><svg width="200" height="140" viewBox="0 0 200 140" aria-hidden="true"><g stroke="#dd7f4b" stroke-width="1.5" fill="none" opacity=".8"><path d="M50 40h100v60H50z"></path><path d="M75 40v60M100 40v60M125 40v60M50 70h100"></path></g><circle cx="100" cy="70" r="22" fill="#feaf84" opacity=".35"></circle></svg></div>
+<div style="padding:20px"><p style="margin:0;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-brand-accent)">0,2 – 1,4 s</p><h2 style="margin:6px 0 0;font-size:19px">Forja</h2><p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--hf-muted)">Los nodos convergen en la retícula. Cada línea del título baja 0,12 em en el mismo instante que un pulso de calor en el núcleo.</p></div>
+</li>
+<li style="background:var(--hf-surface);border-radius:var(--hf-radius-lg);overflow:hidden;border-top:4px solid var(--hf-brand-gold)">
+<img src="/_blob/688de958df7053e8cfc23a3e46030a28" alt="" width="1600" height="1200" style="display:block;width:100%;height:auto;background:var(--hf-brand-dark)">
+<div style="padding:20px"><p style="margin:0;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-brand-accent)">1,4 – 2,4 s</p><h2 style="margin:6px 0 0;font-size:19px">Temple</h2><p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--hf-muted)">El calor se retira del borde al núcleo. El estado final es exactamente este fotograma: el póster y la escena coinciden.</p></div>
+</li>
+<li style="background:var(--hf-surface);border-radius:var(--hf-radius-lg);overflow:hidden;border-top:4px solid var(--hf-brand-primary)">
+<div style="background:var(--hf-brand-dark);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center"><svg width="200" height="140" viewBox="0 0 200 140" aria-hidden="true"><g stroke="#7a8ba8" stroke-width="1.5" fill="none"><path d="M55 45l95-10v60l-95 10z"></path><path d="M87 41v60M118 38v60M55 75l95-10"></path></g></svg></div>
+<div style="padding:20px"><p style="margin:0;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-brand-accent)">al hacer scroll</p><h2 style="margin:6px 0 0;font-size:19px">Producción</h2><p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--hf-muted)">ScrollTrigger con scrub: el lingote termina de enfriarse a acero y gira 20°. Sin pin, sin secuestrar el scroll.</p></div>
+</li>
+</ol>
+<div style="margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+<section style="background:var(--hf-surface);border-radius:var(--hf-radius-lg);padding:28px">
+<h2 style="margin:0;font-size:22px">Cuándo no hay escena (se queda el póster)</h2>
+<ul style="margin:16px 0 0;padding-left:1.2em;font-size:16px;line-height:1.8">
+<li>prefers-reduced-motion: reduce</li>
+<li>sin WebGL2 o contexto perdido</li>
+<li>ancho de 640 px o menos</li>
+<li>ahorro de datos, 4 núcleos o menos, 4 GB o menos</li>
+<li>sin JavaScript</li>
+</ul>
+</section>
+<section style="background:var(--hf-surface);border-radius:var(--hf-radius-lg);padding:28px">
+<h2 style="margin:0;font-size:22px">Presupuesto</h2>
+<ul style="margin:16px 0 0;padding-left:1.2em;font-size:16px;line-height:1.8">
+<li>Three.js y GSAP se descargan después del primer pintado, nunca en el HTML inicial</li>
+<li>LCP del título por debajo de 2,5 s; INP por debajo de 200 ms</li>
+<li>renderizado pausado fuera de pantalla y con la pestaña oculta</li>
+<li>330 nodos instanciados y sus aristas: dos draw calls; pixel ratio tope 1,5</li>
+<li>sin destellos: nada cambia de brillo más de 3 veces por segundo</li>
+</ul>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
