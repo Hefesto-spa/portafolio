@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import SEO from '../components/SEO.astro';
 import { ui, type Lang } from '../i18n/ui';
+import { cssDeTokens } from '../styles/tokens';
 
 interface Props {
   lang?: Lang;
@@ -11,16 +12,18 @@ interface Props {
   alternates?: Partial<Record<Lang, string>>;
   publishedAt?: string;
   bodyClass?: string;
+  htmlClass?: string;
+  tokens?: boolean;
 }
 
-const { lang = 'es', type, alternates, publishedAt, bodyClass = '' } = Astro.props;
+const { lang = 'es', type, alternates, publishedAt, bodyClass = '', htmlClass = 'dark', tokens = false } = Astro.props;
 const t = ui[lang];
 const title = Astro.props.title ?? t.title;
 const description = Astro.props.description ?? t.description;
 ---
 
 <!doctype html>
-<html lang={t.htmlLang} class="dark">
+<html lang={t.htmlLang} class={htmlClass || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,12 +32,13 @@ const description = Astro.props.description ?? t.description;
     <link rel="icon" href="/favicon.ico" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <SEO {title} {description} {lang} {type} {alternates} {publishedAt} />
+    {tokens && <style is:inline set:html={cssDeTokens()} />}
   </head>
   <body class:list={["bg-background text-foreground min-h-screen font-sans antialiased", bodyClass]}>
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
-      >Skip to content</a
+      >{t.skipLink}</a
     >
     <slot />
   </body>

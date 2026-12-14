@@ -1,0 +1,111 @@
+.pf-pagina { background: var(--pf-bg); background-image: none; color: var(--pf-text); font-family: var(--pf-font-sans); }
+.pf-pagina :is(a, button, summary):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.pf-pagina a { color: inherit; text-underline-offset: .22em; }
+
+.pf-ancho { max-width: 1320px; margin: 0 auto; padding-inline: 40px; }
+.pf-bloque { padding-block: 104px; }
+.pf-dividido { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+.pf-atenuado { color: var(--pf-muted); line-height: 1.6; }
+.pf-meta { font-family: var(--pf-font-mono); font-size: 14px; color: var(--pf-muted); }
+.pf-mono { font-family: var(--pf-font-mono); font-size: 15px; line-height: 2; }
+.pf-superficie { background: var(--pf-surface); }
+.pf-titulo { font-weight: 800; font-size: clamp(40px, 4.6vw, 72px); line-height: 1; letter-spacing: -.04em; max-width: 14em; margin-bottom: 32px; }
+.pf-titulo--grande { font-size: clamp(40px, 5.4vw, 84px); line-height: .95; margin-bottom: 0; }
+.pf-titulo--medio { font-size: 40px; line-height: 1.05; }
+
+/* Cabecera y menú */
+.pf-cabecera { border-bottom: 1px solid var(--pf-border); }
+.pf-cabecera__fila { display: flex; align-items: center; gap: 32px; padding-block: 16px; }
+.pf-firma { display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; }
+.pf-firma strong { font-weight: 800; font-size: 20px; letter-spacing: -.02em; }
+.pf-firma span { font-size: 14px; color: var(--pf-link); }
+.pf-nav { display: flex; gap: 28px; margin-left: auto; }
+.pf-nav a, .pf-idioma { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-size: 15px; }
+.pf-nav a { text-decoration: none; }
+.pf-menu { display: none; position: relative; margin-left: auto; }
+.pf-menu summary { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--pf-control); border-radius: 8px; cursor: pointer; list-style: none; }
+.pf-menu summary::-webkit-details-marker { display: none; }
+.pf-menu nav { position: absolute; right: 0; top: 52px; z-index: 2; display: grid; min-width: 200px; padding: 8px 16px; background: var(--pf-surface); border: 1px solid var(--pf-control); border-radius: 10px; }
+.pf-menu nav a { display: flex; align-items: center; min-height: 44px; }
+
+/* Hero */
+.pf-hero { overflow: hidden; }
+.pf-hero__grilla { padding-block: 88px 96px; align-items: center; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.pf-antetitulo { color: var(--pf-link); font-size: 17px; margin-bottom: 28px; }
+.pf-hero h1 { font-weight: 800; font-size: clamp(56px, 9.6vw, 152px); line-height: .9; letter-spacing: -.05em; }
+.pf-hero-linea { display: block; }
+.pf-hero__texto { margin-top: 36px; max-width: 34em; font-size: 20px; line-height: 1.55; }
+.pf-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 36px; }
+.pf-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 10px; font-weight: 700; font-size: 17px; background: var(--pf-cta-bg); }
+.pf-pagina .pf-cta { color: var(--pf-cta-fg); text-decoration: none; }
+.pf-cta:hover { background: var(--pf-cta-bg-hover); }
+.pf-enlace { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.pf-boton { flex-shrink: 0; white-space: nowrap; min-height: 44px; padding: 0 14px; border: 1px solid var(--pf-control); border-radius: 8px; background: transparent; color: var(--pf-text); font: inherit; font-size: 14px; cursor: pointer; }
+.pf-hero__lienzo { position: relative; aspect-ratio: 4 / 3; color: var(--pf-link); }
+.pf-hero__lienzo > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pf-hero__lienzo [data-hero-escena] { z-index: 1; }
+.pf-hero__arte figcaption, .pf-video figcaption { display: flex; align-items: center; gap: 14px; margin-top: 12px; font-size: 14px; }
+
+/* Casos */
+.pf-casos__cabeza { align-items: end; margin-bottom: 72px; }
+.pf-caso { align-items: center; padding-block: 48px; border-top: 1px solid var(--pf-border); }
+.pf-caso--nextia { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.pf-caso--firmado { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.pf-caso__texto { border-left: 4px solid var(--pf-marca-ember); padding-left: 28px; display: grid; gap: 18px; line-height: 1.6; }
+.pf-caso__texto h3 { font-size: clamp(26px, 3vw, 36px); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; }
+.pf-capturas { position: relative; padding-bottom: 40px; }
+.pf-capturas__principal { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 16px 40px color-mix(in srgb, var(--pf-marca-dark) 30%, transparent); }
+.pf-capturas__telefono { position: absolute; right: 0; bottom: 0; width: 22%; height: auto; border: 4px solid var(--pf-surface); border-radius: 16px; }
+.pf-comprobaciones { border-radius: 16px; padding: 32px 36px; font-family: var(--pf-font-mono); font-size: 15px; line-height: 1.9; }
+.pf-comprobaciones figcaption { font-family: var(--pf-font-sans); font-size: 14px; color: var(--pf-link); margin-bottom: 16px; }
+.pf-comprobaciones ol { list-style: decimal; padding-left: 1.4em; overflow-wrap: anywhere; }
+.pf-tarjetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding-top: 48px; border-top: 1px solid var(--pf-border); }
+.pf-tarjeta { display: flex; flex-direction: column; gap: 12px; padding: 28px; background: var(--pf-surface); border-radius: 16px; border-top: 4px solid var(--pf-marca-primary); }
+.pf-tarjeta h3 { font-size: 24px; line-height: 1.2; letter-spacing: -.02em; font-weight: 700; }
+.pf-tarjeta summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.pf-tarjeta summary::after { content: "+"; margin-left: auto; }
+.pf-tarjeta details[open] summary::after { content: "−"; }
+.pf-tarjeta ul { list-style: disc; padding-left: 1.2em; color: var(--pf-muted); line-height: 1.6; }
+.pf-archivo { margin-top: 48px; }
+
+/* Capacidades */
+.pf-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.pf-columna { display: grid; gap: 8px; align-content: start; padding-top: 28px; border-top: 2px solid var(--pf-marca-ember); }
+.pf-columna:nth-child(2) { border-top-color: var(--pf-marca-gold); }
+.pf-columna:nth-child(3) { border-top-color: var(--pf-marca-primary); }
+.pf-columna h3 { font-size: 22px; font-weight: 700; }
+
+/* Ecosistema */
+.pf-ecosistema { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: start; }
+.pf-video { margin-top: 28px; }
+.pf-video video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; }
+.pf-video figcaption { color: var(--pf-muted); }
+.pf-productos { border-top: 1px solid var(--pf-border); }
+.pf-productos li { border-bottom: 1px solid var(--pf-border); }
+.pf-productos li > * { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: 24px; align-items: baseline; padding-block: 28px; }
+.pf-pagina .pf-productos a { text-decoration: none; }
+.pf-productos strong { font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+.pf-dominio { font-family: var(--pf-font-mono); font-size: 14px; color: var(--pf-link); text-decoration: underline; }
+
+/* Trayectoria y pie */
+.pf-trayectoria { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+.pf-trayectoria li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 24px; padding-block: 16px; border-top: 1px solid var(--pf-border); }
+.pf-pie { padding-block: 112px 48px; }
+.pf-pie h2 { font-weight: 800; font-size: clamp(44px, 7vw, 112px); line-height: .95; letter-spacing: -.05em; max-width: 11em; }
+.pf-pie__firma { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 88px; padding-top: 20px; border-top: 1px solid var(--pf-border); font-size: 14px; }
+
+@media (max-width: 900px) {
+  .pf-ancho { padding-inline: 20px; }
+  .pf-bloque { padding-block: 56px; }
+  .pf-dividido, .pf-hero__grilla, .pf-caso--nextia, .pf-caso--firmado, .pf-ecosistema, .pf-trayectoria,
+  .pf-tarjetas, .pf-columnas { grid-template-columns: minmax(0, 1fr); }
+  .pf-hero__grilla { padding-block: 40px 32px; }
+  .pf-nav, .pf-idioma, .pf-firma span { display: none; }
+  .pf-menu { display: block; }
+  .pf-capturas { padding-bottom: 0; }
+  .pf-capturas__principal { width: 58%; margin-inline: auto; }
+  .pf-capturas__telefono { display: none; }
+  .pf-comprobaciones { padding: 24px 20px; }
+  .pf-productos li > * { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pf-trayectoria li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>César Bugueño · portafolio (escritorio)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ds/hefesto-ui/tokens.css">
+<link rel="stylesheet" href="./ds/hefesto-ui/components/bundle.css">
+<script src="./ds/hefesto-ui/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.pf a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+.pf a:hover{text-decoration-thickness:2px}
+.pf a:focus-visible,.pf button:focus-visible,.pf summary:focus-visible{outline:3px solid var(--hf-brand-accent);outline-offset:3px;border-radius:4px}
+.pf .on-light a:focus-visible,.pf .on-light summary:focus-visible{outline-color:var(--hf-text)}
+.pf .cta{transition:background var(--hf-dur) var(--hf-ease)}
+.pf .cta:hover{background:var(--hf-brand-gold)}
+.pf summary{cursor:pointer;list-style:none}.pf summary::-webkit-details-marker{display:none}
+@media (max-width:900px){.pf .split{grid-template-columns:minmax(0,1fr)!important}.pf .nav-links{display:none!important}.pf .hero-art{order:2}}
+</style>
+</helmet>
+<div class="pf" data-hf-theme="dark" style="font-family:var(--hf-font-sans);background:var(--hf-bg);color:var(--hf-text);min-width:0">
+
+<header style="background:var(--hf-brand-dark);border-bottom:1px solid var(--hf-border-2)">
+<div style="max-width:1320px;margin:0 auto;padding:18px 40px;display:flex;align-items:center;gap:32px;flex-wrap:wrap">
+<a href="#top" style="text-decoration:none;display:flex;align-items:baseline;gap:12px;min-height:44px;align-items:center">
+<span style="font-weight:800;font-size:20px;letter-spacing:-.02em">César Bugueño</span>
+<span style="font-size:14px;color:var(--hf-brand-accent)">ingeniero de software</span>
+</a>
+<nav aria-label="Principal" class="nav-links" style="margin-left:auto;display:flex;gap:28px;font-size:15px">
+<a href="#casos" style="text-decoration:none;padding:12px 0">Casos</a>
+<a href="#capacidades" style="text-decoration:none;padding:12px 0">Capacidades</a>
+<a href="#ecosistema" style="text-decoration:none;padding:12px 0">Ecosistema</a>
+<a href="#contacto" style="text-decoration:none;padding:12px 0">Contacto</a>
+</nav>
+<a href="#en" hreflang="en" lang="en" style="font-size:15px;padding:12px 0">English</a>
+</div>
+</header>
+
+<main id="top">
+<section aria-labelledby="h-hero" style="background:var(--hf-brand-dark);overflow:hidden">
+<div class="split" style="max-width:1320px;margin:0 auto;padding:88px 40px 96px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:40px;align-items:center">
+<div>
+<p style="margin:0 0 28px;font-size:17px;color:var(--hf-brand-accent)">Ingeniero de software en Chile, desde 2018</p>
+<h1 id="h-hero" style="margin:0;font-weight:800;font-size:clamp(64px,9.6vw,152px);line-height:.88;letter-spacing:-.05em">Construyo.<br>Recupero.<br>Protejo.</h1>
+<p style="margin:36px 0 0;max-width:34em;font-size:20px;line-height:1.55">Del código al servidor. Desarrollo plataformas, recupero sistemas heredados y diseño controles de seguridad que se sostienen en producción.</p>
+<div style="margin-top:36px;display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+<a class="cta" href="#casos" style="background:var(--hf-brand-accent);color:var(--hf-logo-plate-fg);text-decoration:none;font-weight:700;font-size:17px;padding:0 24px;min-height:52px;display:inline-flex;align-items:center;border-radius:var(--hf-radius)">Ver casos</a>
+<a href="#contacto" style="font-size:17px;padding:14px 4px">Escribirme</a>
+</div>
+</div>
+<figure class="hero-art" style="margin:0;position:relative">
+<img src="/_blob/688de958df7053e8cfc23a3e46030a28" alt="" width="1600" height="1200" style="width:118%;max-width:none;height:auto;display:block;margin-left:-9%">
+<figcaption style="display:flex;align-items:center;gap:14px;margin-top:-28px;position:relative;font-size:14px">
+<button type="button" style="font:inherit;font-size:14px;color:var(--hf-text);background:transparent;border:1px solid var(--hf-field-border);border-radius:var(--hf-radius-sm);min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:8px">
+<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="currentColor"></rect><rect x="7" y="1" width="3" height="10" fill="currentColor"></rect></svg>Pausar escena</button>
+<span>Un sistema se forja en caliente y se templa antes de producción.</span>
+</figcaption>
+</figure>
+</div>
+</section>
+
+<section id="casos" class="on-light" data-hf-theme="light" aria-labelledby="h-casos" style="background:var(--hf-bg);color:var(--hf-text)">
+<div style="max-width:1320px;margin:0 auto;padding:120px 40px 72px">
+<div class="split" style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:end;margin-bottom:72px">
+<h2 id="h-casos" style="margin:0;font-weight:800;font-size:clamp(44px,5.4vw,84px);line-height:.95;letter-spacing:-.04em">Casos, con lo que se puede comprobar.</h2>
+<p style="margin:0;font-size:19px;line-height:1.6;color:var(--hf-muted);max-width:36em">Cada caso dice qué problema había, qué decidí y qué evidencia es pública. Lo que no se puede mostrar se describe en general o no aparece.</p>
+</div>
+
+<article aria-labelledby="c-nextia" style="display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center;padding:48px 0;border-top:1px solid var(--hf-border-2)" class="split">
+<figure style="margin:0;position:relative;padding-bottom:40px">
+<img src="/_blob/b5dc9864edde86acadcaca6928f27573" alt="Portada de Next-IA en escritorio: título, propuesta para PyMEs y mapa de ocho capas técnicas." width="1440" height="900" style="width:100%;height:auto;display:block;border-radius:var(--hf-radius-lg);box-shadow:var(--hf-shadow-lg)">
+<img src="/_blob/0c46b8e2def407541caa7a5598cb8f36" alt="La misma portada en un teléfono." width="390" height="844" style="position:absolute;right:-12px;bottom:0;width:22%;height:auto;border-radius:var(--hf-radius-lg);box-shadow:var(--hf-shadow-lg);border:4px solid var(--hf-surface)">
+</figure>
+<div style="border-left:4px solid var(--hf-brand-ember);padding-left:28px">
+<p style="margin:0 0 12px;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-muted)">2026 · producto propio · en producción</p>
+<h3 id="c-nextia" style="margin:0;font-size:36px;line-height:1.1;letter-spacing:-.03em;font-weight:800">Next-IA: operación para PyMEs sin depender de un solo lenguaje.</h3>
+<p style="margin:18px 0 0;font-size:17px;line-height:1.6">Backoffice, automatización con aprobación humana, facturación y datos. Cada lenguaje entra donde rinde y la frontera entre capas se cruza por contratos.</p>
+<p style="margin:18px 0 0;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-muted)">Astro · React · Laravel · Filament · Rust · Go · Python · PostgreSQL</p>
+<p style="margin:22px 0 0;font-size:17px"><a href="https://next-ia.cl">Visitar next-ia.cl</a></p>
+</div>
+</article>
+
+<article aria-labelledby="c-firmado" style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;padding:48px 0;border-top:1px solid var(--hf-border-2)" class="split">
+<div style="border-left:4px solid var(--hf-brand-ember);padding-left:28px">
+<p style="margin:0 0 12px;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-muted)">2026 · este sitio · código público</p>
+<h3 id="c-firmado" style="margin:0;font-size:36px;line-height:1.1;letter-spacing:-.03em;font-weight:800">Un portafolio que se niega a publicar contenido alterado.</h3>
+<p style="margin:18px 0 0;font-size:17px;line-height:1.6">El contenido llega al build como una instantánea firmada con Ed25519. Se verifica la firma, el hash de cada archivo y que no sobre ninguno. Si algo no cuadra, el build se detiene y no se publica nada.</p>
+<p style="margin:22px 0 0;font-size:17px"><a href="https://github.com/Hefesto-spa/portafolio">Ver el código</a></p>
+</div>
+<figure style="margin:0;background:var(--hf-brand-dark);color:var(--hf-text);border-radius:var(--hf-radius-lg);padding:32px 36px;font-family:var(--hf-font-mono);font-size:15px;line-height:1.9" data-hf-theme="dark">
+<figcaption style="font-family:var(--hf-font-sans);font-size:14px;color:var(--hf-brand-accent);margin-bottom:16px">Lo que el build comprueba antes de escribir una sola página</figcaption>
+<ol style="margin:0;padding-left:1.4em">
+<li>manifiesto.json firmado: la firma Ed25519 coincide con la clave pública</li>
+<li>contenido.json: su SHA-256 es el declarado en el manifiesto</li>
+<li>ningún archivo de más en el directorio</li>
+<li>generado_en no es anterior al umbral (sin reposición de versiones viejas)</li>
+<li>Markdown saneado: sin HTML crudo en el resultado</li>
+</ol>
+</figure>
+</article>
+
+<div class="split" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-top:48px;border-top:1px solid var(--hf-border-2)">
+<article aria-labelledby="c-scaffold" style="background:var(--hf-surface);border-radius:var(--hf-radius-lg);padding:28px;border-top:4px solid var(--hf-brand-primary)">
+<p style="margin:0 0 10px;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-muted)">2026 · herramienta interna</p>
+<h3 id="c-scaffold" style="margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em">Hefesto Scaffold: sistemas Laravel que nacen con pruebas y seguridad.</h3>
+<p style="margin:14px 0 0;font-size:16px;line-height:1.6;color:var(--hf-muted)">Un generador gobernado por manifiestos: paneles, permisos, CI y despliegue incluidos desde el primer commit.</p>
+<details style="margin-top:16px;font-size:16px"><summary style="min-height:44px;display:flex;align-items:center;font-weight:600">Decisiones de ingeniería</summary><ul style="margin:4px 0 0;padding-left:1.2em;line-height:1.6;color:var(--hf-muted)"><li>Generación determinista desde un manifiesto.</li><li>Pruebas y documentación como requisito, no como extra.</li></ul></details>
+</article>
+<article aria-labelledby="c-infra" style="background:var(--hf-surface);border-radius:var(--hf-radius-lg);padding:28px;border-top:4px solid var(--hf-brand-primary)">
+<p style="margin:0 0 10px;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-muted)">2026 · repositorio privado</p>
+<h3 id="c-infra" style="margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em">Infraestructura que se puede reconstruir desde cero.</h3>
+<p style="margin:14px 0 0;font-size:16px;line-height:1.6;color:var(--hf-muted)">Servidores endurecidos con Ansible, acceso administrativo solo por VPN, secretos cifrados y contenedores sin privilegios.</p>
+<details style="margin-top:16px;font-size:16px"><summary style="min-height:44px;display:flex;align-items:center;font-weight:600">Decisiones de ingeniería</summary><ul style="margin:4px 0 0;padding-left:1.2em;line-height:1.6;color:var(--hf-muted)"><li>Cambios declarativos e idempotentes.</li><li>Restauraciones verificadas, no supuestas.</li></ul></details>
+</article>
+<article aria-labelledby="c-priv" style="background:var(--hf-surface);border-radius:var(--hf-radius-lg);padding:28px;border-top:4px solid var(--hf-brand-primary)">
+<p style="margin:0 0 10px;font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-muted)">2026 · paquete Laravel</p>
+<h3 id="c-priv" style="margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em">Privacidad escrita en el código, no en un PDF.</h3>
+<p style="margin:14px 0 0;font-size:16px;line-height:1.6;color:var(--hf-muted)">Tokenización de datos personales y gestión auditable de las solicitudes de sus titulares.</p>
+<details style="margin-top:16px;font-size:16px"><summary style="min-height:44px;display:flex;align-items:center;font-weight:600">Decisiones de ingeniería</summary><ul style="margin:4px 0 0;padding-left:1.2em;line-height:1.6;color:var(--hf-muted)"><li>Auditoría sin guardar valores sensibles.</li><li>Comportamiento fall-closed con pruebas.</li></ul></details>
+</article>
+</div>
+</div>
+</section>
+
+<section id="capacidades" aria-labelledby="h-cap" style="background:var(--hf-bg)">
+<div style="max-width:1320px;margin:0 auto;padding:112px 40px">
+<h2 id="h-cap" style="margin:0 0 56px;font-weight:800;font-size:clamp(40px,4.6vw,72px);line-height:1;letter-spacing:-.04em;max-width:14em">Un sistema es más que su interfaz.</h2>
+<div class="split" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0">
+<div style="padding:28px 32px 28px 0;border-top:2px solid var(--hf-brand-ember)">
+<h3 style="margin:0 0 6px;font-size:22px">Producto</h3>
+<p style="margin:0 0 20px;color:var(--hf-muted);font-size:16px">APIs, experiencia y datos.</p>
+<p style="margin:0;font-family:var(--hf-font-mono);font-size:15px;line-height:2">Laravel · PHP<br>Filament · Livewire<br>Astro · React · TypeScript<br>Python para datos</p>
+</div>
+<div style="padding:28px 32px;border-top:2px solid var(--hf-brand-gold)">
+<h3 style="margin:0 0 6px;font-size:22px">Confianza</h3>
+<p style="margin:0 0 20px;color:var(--hf-muted);font-size:16px">Identidad, privacidad y pruebas.</p>
+<p style="margin:0;font-family:var(--hf-font-mono);font-size:15px;line-height:2">MFA · CSP · firmas Ed25519<br>Ley 21.719 en el diseño<br>Pest · PHPStan nivel 8<br>Accesibilidad WCAG 2.2 AA</p>
+</div>
+<div style="padding:28px 0 28px 32px;border-top:2px solid var(--hf-brand-primary)">
+<h3 style="margin:0 0 6px;font-size:22px">Operación</h3>
+<p style="margin:0 0 20px;color:var(--hf-muted);font-size:16px">Linux, contenedores y CI/CD.</p>
+<p style="margin:0;font-family:var(--hf-font-mono);font-size:15px;line-height:2">Docker rootless · FrankenPHP<br>Ansible · WireGuard<br>SOPS + age<br>GitHub Actions · Cloudflare</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="ecosistema" aria-labelledby="h-eco" style="background:var(--hf-surface)">
+<div class="split" style="max-width:1320px;margin:0 auto;padding:96px 40px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px;align-items:start">
+<div>
+<h2 id="h-eco" style="margin:0;font-weight:800;font-size:40px;line-height:1.05;letter-spacing:-.03em">Ecosistema: lo que construyo hoy.</h2>
+<p style="margin:18px 0 0;font-size:17px;line-height:1.6;color:var(--hf-muted)">Hefesto es mi empresa. Next-IA y Next-IA Sitios son sus dos productos.</p>
+<figure style="margin:28px 0 0">
+<video poster="/_blob/f4ad1c4badd2d241dfd545fa0098b366" muted="" loop="" playsinline="" preload="none" width="1280" height="720" style="width:100%;height:auto;display:block;border-radius:var(--hf-radius-lg);aspect-ratio:16/9;object-fit:cover"><source src="/_blob/b84e4447e20ba7978306368caaf95a6b" type="video/webm"><source src="/_blob/f6e4165b2a6273c36066b89e44bacf47" type="video/mp4"></video>
+<figcaption style="display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--hf-muted)"><button type="button" style="font:inherit;color:var(--hf-text);background:transparent;border:1px solid var(--hf-field-border);border-radius:var(--hf-radius-sm);min-height:44px;padding:0 14px">Pausar video</button>Fondo del hero de Next-IA, renderizado en local.</figcaption>
+</figure>
+</div>
+<ul style="margin:0;padding:0;list-style:none;border-top:1px solid var(--hf-border-2)">
+<li style="border-bottom:1px solid var(--hf-border-2)"><a href="https://hefesto-studio.cl" style="text-decoration:none;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:24px;align-items:baseline;padding:28px 0"><span style="font-size:28px;font-weight:800;letter-spacing:-.03em">Hefesto</span><span style="font-size:16px;line-height:1.55;color:var(--hf-muted)">La tesis: arquitectura del motor, seguridad y gobernanza.</span><span style="font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-brand-accent);text-decoration:underline;text-underline-offset:.22em">hefesto-studio.cl</span></a></li>
+<li style="border-bottom:1px solid var(--hf-border-2)"><a href="https://next-ia.cl" style="text-decoration:none;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:24px;align-items:baseline;padding:28px 0"><span style="font-size:28px;font-weight:800;letter-spacing:-.03em">Next-IA</span><span style="font-size:16px;line-height:1.55;color:var(--hf-muted)">Agentes, automatización e integraciones para operar una PyME.</span><span style="font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-brand-accent);text-decoration:underline;text-underline-offset:.22em">next-ia.cl</span></a></li>
+<li style="border-bottom:1px solid var(--hf-border-2)"><a href="https://sitios.next-ia.cl" style="text-decoration:none;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:24px;align-items:baseline;padding:28px 0"><span style="font-size:28px;font-weight:800;letter-spacing:-.03em">Next-IA Sitios</span><span style="font-size:16px;line-height:1.55;color:var(--hf-muted)">Sitios, landings y MVP SaaS publicados rápido.</span><span style="font-family:var(--hf-font-mono);font-size:14px;color:var(--hf-brand-accent);text-decoration:underline;text-underline-offset:.22em">sitios.next-ia.cl</span></a></li>
+</ul>
+</div>
+</section>
+
+<section aria-labelledby="h-tray" style="background:var(--hf-bg)">
+<div class="split" style="max-width:1320px;margin:0 auto;padding:96px 40px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px">
+<h2 id="h-tray" style="margin:0;font-weight:800;font-size:40px;line-height:1.05;letter-spacing:-.03em">Del backend a la plataforma.</h2>
+<ol style="margin:0;padding:0;list-style:none;display:grid;gap:0;font-size:16px">
+<li style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding:16px 0;border-top:1px solid var(--hf-border)"><span style="font-family:var(--hf-font-mono);color:var(--hf-muted)">2026 – hoy</span><span><strong>Hefesto</strong>, fundador. Herramientas y arquitectura reproducible.</span></li>
+<li style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding:16px 0;border-top:1px solid var(--hf-border)"><span style="font-family:var(--hf-font-mono);color:var(--hf-muted)">2026 – hoy</span><span><strong>Sector público</strong>, Software Engineering &amp; DevSecOps.</span></li>
+<li style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding:16px 0;border-top:1px solid var(--hf-border)"><span style="font-family:var(--hf-font-mono);color:var(--hf-muted)">2024 – 2026</span><span><strong>Producto NFC/QR propio</strong>, hoy parte de Hefesto. Full stack.</span></li>
+<li style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding:16px 0;border-top:1px solid var(--hf-border)"><span style="font-family:var(--hf-font-mono);color:var(--hf-muted)">2023 – 2024</span><span><strong>Babel</strong>, backend. Servicios públicos e integraciones Laravel.</span></li>
+<li style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding:16px 0;border-top:1px solid var(--hf-border)"><span style="font-family:var(--hf-font-mono);color:var(--hf-muted)">2020 – 2023</span><span><strong>Europa Press</strong>, backend. Plataformas editoriales y AWS.</span></li>
+<li style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding:16px 0;border-top:1px solid var(--hf-border);border-bottom:1px solid var(--hf-border)"><span style="font-family:var(--hf-font-mono);color:var(--hf-muted)">2018 – 2019</span><span><strong>Gux</strong>, backend. Modernización de sistemas heredados.</span></li>
+</ol>
+</div>
+</section>
+</main>
+
+<footer id="contacto" aria-labelledby="h-contacto" style="background:var(--hf-brand-dark)">
+<div style="max-width:1320px;margin:0 auto;padding:112px 40px 48px">
+<h2 id="h-contacto" style="margin:0;font-weight:800;font-size:clamp(48px,7vw,112px);line-height:.92;letter-spacing:-.05em;max-width:11em">¿Construimos algo que resista?</h2>
+<div style="margin-top:48px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;font-size:18px">
+<a class="cta" href="mailto:[CORREO]" style="background:var(--hf-brand-accent);color:var(--hf-logo-plate-fg);text-decoration:none;font-weight:700;padding:0 24px;min-height:52px;display:inline-flex;align-items:center;border-radius:var(--hf-radius)">[CORREO DE CONTACTO]</a>
+<a href="https://github.com/buguenocesar92" rel="me" style="padding:12px 0">GitHub</a>
+<a href="#linkedin" style="padding:12px 0">[LinkedIn]</a>
+<a href="https://next-ia.cl" style="padding:12px 0">Next-IA</a>
+</div>
+<p style="margin:88px 0 0;padding-top:20px;border-top:1px solid var(--hf-border-2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:14px"><span>César Bugueño, 2026</span><span>Código MIT. Textos e imágenes, derechos reservados.</span></p>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5600}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
