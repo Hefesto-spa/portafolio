@@ -1,176 +1,241 @@
 ---
-import '../styles/dossier.css';
-import '../styles/dossier-green.css';
+import '../styles/portafolio.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { dossier, type DossierLang } from '../data/dossier';
+import { portafolio } from '../data/portafolio';
+import { SITE } from '../data/site';
+import type { Lang } from '../i18n/ui';
 import { getCasesByLang } from '../lib/contenido';
-interface Props { lang: DossierLang }
-const {lang}=Astro.props;
-const d=dossier[lang];
-const archive=await getCasesByLang(lang);
-const filters = lang === 'es'
-  ? [{id:'all',label:'Todos'},{id:'platform',label:'Plataformas'},{id:'security',label:'Seguridad'},{id:'infra',label:'Infraestructura'}]
-  : [{id:'all',label:'All'},{id:'platform',label:'Platforms'},{id:'security',label:'Security'},{id:'infra',label:'Infrastructure'}];
-const categoryOf = (id:string) => (id === 'recovery' || id === 'privacy') ? 'security'
-  : id === 'platform' ? 'infra' : 'platform';
-const counts: Record<string,number> = {all:d.projects.length,platform:2,security:2,infra:1};
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = portafolio[lang];
+const archivo = await getCasesByLang(lang);
+const inicio = lang === 'es' ? '/' : '/en/';
+const ecosistema = [
+  { nombre: 'Hefesto', texto: d.ecosistema.hefesto, url: SITE.hefesto, publicado: true },
+  { nombre: 'Next-IA', texto: d.ecosistema.nextIa, ...SITE.nextIa },
+  { nombre: 'Next-IA Sitios', texto: d.ecosistema.nextIaSitios, ...SITE.nextIaSitios },
+];
 ---
-<BaseLayout {lang} title={d.title} description={d.description} bodyClass="dossier-page" alternates={{es:'/',en:'/en/'}}>
-  <div class="dossier">
-    <header class="d-header" id="top">
-      <div class="d-shell d-header__inner">
-        <a class="d-signature" href={lang==='es'?'/':'/en/'} aria-label="César Bugueño">
-          <span class="d-signature__mark">C<span>/</span>B</span>
-          <span class="d-signature__name">CÉSAR BUGUEÑO <small>SOFTWARE ENGINEER</small></span>
-        </a>
-        <nav class="d-nav" aria-label={d.nav.intro}>
-          <a href="#work">{d.nav.work}</a><a href="#principles">{d.nav.principles}</a><a href="#experience">{d.nav.experience}</a><a href="#contact">{d.nav.contact}</a>
+<BaseLayout {lang} title={d.titulo} description={d.descripcion} tokens htmlClass="" bodyClass="pf-pagina" alternates={{ es: '/', en: '/en/' }}>
+  <header class="pf-banda pf-cabecera">
+    <div class="pf-ancho pf-cabecera__fila">
+      <a class="pf-firma" href={inicio}><strong>César Bugueño</strong> <span>{d.firma}</span></a>
+      <nav class="pf-nav" aria-label={d.navLabel}>
+        {d.nav.map(([id, texto]) => <a href={`#${id}`}>{texto}</a>)}
+      </nav>
+      <a class="pf-idioma" href={d.idioma.href} hreflang={d.idioma.code} lang={d.idioma.code}>{d.idioma.texto}</a>
+      <details class="pf-menu" data-menu-movil>
+        <summary aria-label={d.abrirMenu}>
+          <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" stroke-width="2"></path></svg>
+        </summary>
+        <nav aria-label={d.navLabel}>
+          {d.nav.map(([id, texto]) => <a href={`#${id}`}>{texto}</a>)}
+          <a href={d.idioma.href} hreflang={d.idioma.code} lang={d.idioma.code}>{d.idioma.texto}</a>
         </nav>
-        <a class="d-language" href={lang==='es'?'/en/':'/'} hreflang={lang==='es'?'en':'es'}>{d.nav.toggle} ↗</a>
-        <details class="d-mobile-nav">
-          <summary aria-label={lang==='es'?'Abrir menú de navegación':'Open navigation menu'}>
-            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-          </summary>
-          <nav aria-label={d.nav.intro}>
-            <a href="#work">{d.nav.work}</a><a href="#principles">{d.nav.principles}</a>
-            <a href="#experience">{d.nav.experience}</a><a href="#contact">{d.nav.contact}</a>
-          </nav>
-        </details>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="pf-banda pf-hero" aria-labelledby="h-hero">
+      <div class="pf-ancho pf-dividido pf-hero__grilla">
+        <div>
+          <p class="pf-antetitulo">{d.hero.antetitulo}</p>
+          <h1 id="h-hero">{d.hero.lineas.map((linea, i) => <>{i > 0 && ' '}<span class="pf-hero-linea">{linea}</span></>)}</h1>
+          <p class="pf-hero__texto">{d.hero.texto}</p>
+          <div class="pf-acciones">
+            <a class="pf-cta" href="#casos">{d.hero.verCasos}</a>
+            <a class="pf-enlace" href="#contacto">{d.hero.escribirme}</a>
+          </div>
+        </div>
+        <figure class="pf-hero__arte">
+          <div class="pf-hero__lienzo">
+            <div data-hero-escena></div>
+            <svg data-hero-poster aria-hidden="true" width="1600" height="1200" viewBox="0 0 400 300">
+              <path d="M80 190 L150 110 L330 110 L280 190 Z M80 190 V230 H280 V190 M280 230 L330 150 V110" fill="none" stroke="currentColor" stroke-width="2"></path>
+            </svg>
+          </div>
+          <figcaption>
+            <button type="button" class="pf-boton" data-hero-pausa hidden aria-pressed="false" data-pausar={d.hero.pausar} data-reanudar={d.hero.reanudar}>{d.hero.pausar}</button>
+            <span>{d.hero.pie}</span>
+          </figcaption>
+        </figure>
       </div>
-    </header>
-    <main id="main">
-      <section class="d-hero" aria-labelledby="d-main-heading">
-        <div class="d-shell">
-          <div class="d-hero__top"><p class="d-label">{d.eyebrow}</p><p>{d.heroRole}</p></div>
-          <h1 id="d-main-heading" class="d-hero__title">
-            {d.heroLines.map((line,index)=><span class:list={[index===2&&'d-hero__title-accent']}>{line}</span>)}
-          </h1>
-          <div class="d-hero__bottom">
-            <div class="d-hero__aside" aria-hidden="true"><span>✳</span> {d.heroAside}</div>
-            <div class="d-hero__description">
-              <p>{d.heroCopy}</p>
-              <div class="d-hero__links"><a class="d-link-strong" href="#work">{d.heroLink} ↘</a><a href="#principles">{d.heroSecondary}</a></div>
-            </div>
-          </div>
+    </section>
+
+    <section id="casos" aria-labelledby="h-casos">
+      <div class="pf-ancho pf-bloque">
+        <div class="pf-dividido pf-casos__cabeza">
+          <h2 id="h-casos" class="pf-titulo pf-titulo--grande">{d.casos.titulo}</h2>
+          <p class="pf-atenuado">{d.casos.intro}</p>
         </div>
-      </section>
-      <section class="d-sheet" aria-labelledby="d-sheet-heading">
-        <div class="d-shell d-sheet__inner">
-          <div class="d-sheet__intro" data-reveal>
-            <span class="d-label">{d.sheet.pre}</span>
-            <h2 id="d-sheet-heading">{d.sheet.title}</h2>
+
+        <article class="pf-dividido pf-caso pf-caso--nextia" aria-labelledby="c-nextia">
+          <figure class="pf-capturas">
+            <picture>
+              <source media="(max-width: 900px)" srcset="/media/next-ia/movil.webp" width="390" height="844" />
+              <img class="pf-capturas__principal" src="/media/next-ia/escritorio.webp" width="1440" height="900" alt={d.casos.nextIa.altPortada} loading="lazy" decoding="async" />
+            </picture>
+            <img class="pf-capturas__telefono" src="/media/next-ia/movil.webp" width="390" height="844" alt={d.casos.nextIa.altTelefono} loading="lazy" decoding="async" />
+          </figure>
+          <div class="pf-caso__texto">
+            <p class="pf-meta">{SITE.nextIa.publicado ? d.casos.nextIa.metaPublicado : d.casos.nextIa.metaPendiente}</p>
+            <h3 id="c-nextia">{d.casos.nextIa.titulo}</h3>
+            <p>{d.casos.nextIa.texto}</p>
+            <p class="pf-meta">{d.casos.nextIa.stack}</p>
+            {SITE.nextIa.publicado && <p><a class="pf-enlace" href={SITE.nextIa.url}>{d.casos.nextIa.visitar}</a></p>}
           </div>
-          <div class="d-sheet__layers" role="list">
-            {d.sheet.labels.map((label,index)=>
-              <div class="d-sheet__layer" role="listitem" data-reveal>
-                <span>0{index+1} <i aria-hidden="true">━━</i></span><h3>{label}</h3><p>{d.sheet.captions[index]}</p>
-              </div>
-            )}
+        </article>
+
+        <article class="pf-dividido pf-caso pf-caso--firmado" aria-labelledby="c-firmado">
+          <div class="pf-caso__texto">
+            <p class="pf-meta">{d.casos.firmado.meta}</p>
+            <h3 id="c-firmado">{d.casos.firmado.titulo}</h3>
+            <p>{d.casos.firmado.texto}</p>
+            <p><a class="pf-enlace" href="https://github.com/Hefesto-spa/portafolio">{d.casos.firmado.codigo}</a></p>
           </div>
-          <p class="d-sheet__note">{d.sheet.foot}</p>
+          <figure class="pf-banda pf-comprobaciones">
+            <figcaption>{d.casos.firmado.lista}</figcaption>
+            <ol>{d.casos.firmado.comprobaciones.map((paso) => <li>{paso}</li>)}</ol>
+          </figure>
+        </article>
+
+        <div class="pf-tarjetas">
+          {d.casos.tarjetas.map((t) => (
+            <article class="pf-tarjeta" aria-labelledby={t.id}>
+              <p class="pf-meta">{t.meta}</p>
+              <h3 id={t.id}>{t.titulo}</h3>
+              <p class="pf-atenuado">{t.texto}</p>
+              <details>
+                <summary>{d.casos.decisiones}</summary>
+                <ul>{t.decisiones.map((decision) => <li>{decision}</li>)}</ul>
+              </details>
+            </article>
+          ))}
         </div>
-      </section>
-      <section id="work" class="d-work d-section" aria-labelledby="d-work-heading">
-        <div class="d-shell">
-          <div class="d-section__head" data-reveal>
-            <p class="d-label">{d.indexLabel}</p><h2 id="d-work-heading">{d.workTitle}</h2><p>{d.workDescription}</p>
+
+        {archivo.length > 0 && (
+          <div class="pf-archivo">
+            <p class="pf-meta">{d.casos.archivo}</p>
+            <ul>{archivo.map((caso) => <li><a class="pf-enlace" href={caso.href}>{caso.title}</a></li>)}</ul>
           </div>
-          <div class="d-filters" data-project-filters hidden role="group" aria-label={lang==='es'?'Filtrar proyectos':'Filter projects'}>
-            <span class="d-filters__legend">{lang==='es'?'FILTRAR POR':'FILTER BY'}</span>
-            <div class="d-filters__controls">
-              {filters.map((filter,index)=><button type="button" data-filter={filter.id} aria-pressed={index===0}>
-                {filter.label} <span>({counts[filter.id]})</span>
-              </button>)}
-            </div>
-            <span class="d-filters__count" aria-live="polite">{d.projects.length} / {d.projects.length}</span>
-          </div>
-          <div class="d-projects">
-            {d.projects.map(project=>
-              <article class:list={['d-project',project.emphasis&&'d-project--feature']} id={project.id} data-project-category={categoryOf(project.id)}>
-                <div class="d-project__heading" data-reveal>
-                  <div class="d-project__meta"><span>{project.number} / 05</span><span>{project.kicker}</span><span>{project.year}</span></div>
-                  <div class="d-project__body">
-                    <h3>{project.title}</h3>
-                    <div class="d-project__side"><p>{project.summary}</p><div class="d-project__tags">{project.technologies.slice(0,4).map(tech=><span>{tech}</span>)}</div></div>
-                  </div>
-                </div>
-                <details class="d-project__details">
-                  <summary><span>{d.projectAction}</span><span class="d-project__details-icon" aria-hidden="true">＋</span></summary>
-                  <div class="d-project__expanded">
-                    <div><h4>{d.projectLabels.context}</h4><p>{project.context}</p><p>{project.contribution}</p></div>
-                    <div><h4>{d.projectLabels.decisions}</h4><ol>{project.decisions.map(decision=><li>{decision}</li>)}</ol></div>
-                    <div class="d-project__evidence"><h4>{d.projectLabels.status}</h4><p>{project.proof}</p>
-                      {project.link&&<a href={project.link.url} target="_blank" rel="noopener noreferrer">{project.link.label} ↗</a>}
-                    </div>
-                  </div>
-                </details>
-              </article>
-            )}
-          </div>
-          <p class="d-work__disclaimer">{d.caseDisclaimer}</p>
-          {archive.length>0&&<div class="d-archive">
-            <p class="d-label">{lang==='es'?'ARCHIVO / DOCUMENTACIÓN':'ARCHIVE / DOCUMENTATION'}</p>
-            <div>{archive.map(c=><a href={c.href}><span>{c.category}</span><strong>{c.title}</strong><span aria-hidden="true">↗</span></a>)}</div>
-          </div>}
-        </div>
-      </section>
-      <section class="d-principles d-section" id="principles" aria-labelledby="d-principles-heading">
-        <div class="d-shell">
-          <p class="d-label d-label--light">{d.principles.number}</p>
-          <div class="d-principles__grid">
-            <div data-reveal><p class="d-principles__eyebrow">{d.principles.label}</p><h2 id="d-principles-heading">{d.principles.title}</h2><p>{d.principles.description}</p></div>
-            <ol class="d-principles__list">{d.principles.rows.map((item,index)=><li data-reveal><span>0{index+1}</span><div><h3>{item.title}</h3><p>{item.body}</p></div></li>)}</ol>
-          </div>
-        </div>
-      </section>
-      <section class="d-experience d-section" id="experience" aria-labelledby="d-experience-heading">
-        <div class="d-shell">
-          <div class="d-section__head d-section__head--compact" data-reveal>
-            <p class="d-label">{d.experience.number}</p><h2 id="d-experience-heading">{d.experience.title}</h2><p>{d.experience.description}</p>
-          </div>
-          <ol class="d-timeline">{d.experience.rows.map(job=><li data-reveal>
-            <span>{job.period}</span><div><h3>{job.role}</h3><p>{job.organization}</p></div><p>{job.text}</p>
-          </li>)}</ol>
-        </div>
-      </section>
-    </main>
-    <footer class="d-footer" id="contact">
-      <div class="d-shell">
-        <div class="d-footer__top"><p class="d-label d-label--light">04 / CONTACT</p><a href="#top">{d.footer.top} ↑</a></div>
-        <h2>{d.footer.title}</h2><p class="d-footer__message">{d.footer.body}</p>
-        <div class="d-footer__links">
-          <a class="d-footer__primary" href="https://hefesto-studio.cl/" target="_blank" rel="noopener noreferrer">{d.footer.contact} ↗</a>
-          <a href="https://github.com/buguenocesar92" target="_blank" rel="me noopener noreferrer">{d.footer.github} ↗</a>
-          <a href="https://hefesto-studio.cl/" target="_blank" rel="noopener noreferrer">{d.footer.studio} ↗</a>
-        </div>
-        <div class="d-footer__bottom"><span>CÉSAR BUGUEÑO © {new Date().getFullYear()}</span><span>{d.footer.signature}</span></div>
+        )}
       </div>
-    </footer>
-  </div>
+    </section>
+
+    <section id="capacidades" aria-labelledby="h-cap">
+      <div class="pf-ancho pf-bloque">
+        <h2 id="h-cap" class="pf-titulo">{d.capacidades.titulo}</h2>
+        <div class="pf-columnas">
+          {d.capacidades.columnas.map((columna) => (
+            <div class="pf-columna">
+              <h3>{columna.titulo}</h3>
+              <p class="pf-atenuado">{columna.texto}</p>
+              <ul class="pf-mono">{columna.lista.map((item) => <li>{item}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="ecosistema" class="pf-superficie" aria-labelledby="h-eco">
+      <div class="pf-ancho pf-dividido pf-bloque pf-ecosistema">
+        <div>
+          <h2 id="h-eco" class="pf-titulo pf-titulo--medio">{d.ecosistema.titulo}</h2>
+          <p class="pf-atenuado">{d.ecosistema.texto}</p>
+          <figure class="pf-video">
+            <video id="video-nextia" aria-label={d.ecosistema.videoLabel} muted loop playsinline preload="none" poster="/media/next-ia/hero-poster.webp" width="1280" height="720">
+              <source src="/media/next-ia/hero-loop.webm" type="video/webm" />
+              <source src="/media/next-ia/hero-loop.mp4" type="video/mp4" />
+            </video>
+            <figcaption>
+              <button type="button" class="pf-boton" aria-controls="video-nextia" aria-pressed="false" hidden data-reproducir={d.ecosistema.reproducir} data-pausar={d.ecosistema.pausar}>{d.ecosistema.reproducir}</button>
+              <span>{d.ecosistema.pieVideo}</span>
+            </figcaption>
+          </figure>
+        </div>
+        <ul class="pf-productos">
+          {ecosistema.map((producto) => {
+            const host = new URL(producto.url).host;
+            return (
+              <li>
+                {producto.publicado ? (
+                  <a href={producto.url}><strong>{producto.nombre}</strong><span class="pf-atenuado">{producto.texto}</span><span class="pf-dominio">{host}</span></a>
+                ) : (
+                  <div><strong>{producto.nombre}</strong><span class="pf-atenuado">{producto.texto}</span><span class="pf-meta">{host} {d.ecosistema.pronto}</span></div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+
+    <section id="trayectoria" aria-labelledby="h-tray">
+      <div class="pf-ancho pf-dividido pf-bloque pf-trayectoria">
+        <h2 id="h-tray" class="pf-titulo pf-titulo--medio">{d.trayectoria.titulo}</h2>
+        <ol>
+          {d.trayectoria.filas.map(([periodo, lugar, detalle]) => (
+            <li><span class="pf-meta">{periodo}</span><span><strong>{lugar}</strong>{detalle}</span></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contacto" class="pf-banda" aria-labelledby="h-contacto">
+    <div class="pf-ancho pf-pie">
+      <h2 id="h-contacto">{d.pie.titulo}</h2>
+      <div class="pf-acciones">
+        <a class="pf-cta" href={SITE.contacto} target="_blank" rel="noopener noreferrer">{d.pie.cta}</a>
+        <a class="pf-enlace" href={SITE.github} rel="me noopener noreferrer">GitHub</a>
+        {SITE.linkedin !== null && <a class="pf-enlace" href={SITE.linkedin} rel="me noopener noreferrer">LinkedIn</a>}
+        {SITE.nextIa.publicado && <a class="pf-enlace" href={SITE.nextIa.url}>Next-IA</a>}
+      </div>
+      <p class="pf-pie__firma"><span>{d.pie.firma}</span><span>{d.pie.licencia}</span></p>
+    </div>
+  </footer>
 </BaseLayout>
+
 <script>
-  import {mountMotion} from '../lib/motion';
-  let cleanup:(()=>void)|undefined;
-  const filters = document.querySelector<HTMLElement>('[data-project-filters]');
-  if(filters) {
-    filters.hidden=false;
-    const buttons=Array.from(filters.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
-    const cards=Array.from(document.querySelectorAll<HTMLElement>('.d-project[data-project-category]'));
-    const status=filters.querySelector<HTMLElement>('.d-filters__count');
-    const update=(current:string)=>{
-      buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filter===current)));
-      let visible=0;
-      cards.forEach(card=>{
-        const selected=current==='all'||card.dataset.projectCategory===current;
-        card.hidden=!selected;
-        if(selected) visible++;
-      });
-      if(status) status.textContent=`${visible} / ${cards.length}`;
-    };
-    buttons.forEach(button=>button.addEventListener('click',()=>update(button.dataset.filter??'all')));
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu-movil]');
+  if (menu) {
+    menu.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
+    // El menú se despliega sobre el contenido: al salir el foco se cierra (WCAG 2.4.11).
+    menu.addEventListener('focusout', (e) => {
+      if (e.relatedTarget instanceof Node && !menu.contains(e.relatedTarget)) menu.open = false;
+    });
+    menu.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => { menu.open = false; }));
   }
-  const start=()=>{cleanup?.();cleanup=mountMotion();};
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
-  else start();
-  window.addEventListener('pagehide',()=>cleanup?.(),{once:true});
+
+  const video = document.querySelector<HTMLVideoElement>('#video-nextia');
+  const boton = document.querySelector<HTMLButtonElement>('button[aria-controls="video-nextia"]');
+  if (video && boton) {
+    let pausadoPorUsuario = false;
+    const marcar = (activo: boolean) => {
+      boton.setAttribute('aria-pressed', String(activo));
+      boton.textContent = (activo ? boton.dataset.pausar : boton.dataset.reproducir) ?? '';
+    };
+    const alternar = (activo: boolean) => {
+      marcar(activo);
+      if (activo) video.play().catch(() => marcar(false));
+      else video.pause();
+    };
+    boton.hidden = false;
+    boton.addEventListener('click', () => {
+      const activo = boton.getAttribute('aria-pressed') !== 'true';
+      pausadoPorUsuario = !activo;
+      alternar(activo);
+    });
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    new IntersectionObserver(([entrada]) => {
+      if (!entrada?.isIntersecting) alternar(false);
+      else if (!reducido && !pausadoPorUsuario) alternar(true);
+    }, { threshold: 0.25 }).observe(video);
+  }
 </script>
