@@ -17,6 +17,7 @@ beforeAll(() => {
 
 const etiquetas = (html: string, tag: string) => html.match(new RegExp(`<${tag}\\b[^>]*>`, 'gi')) ?? [];
 const texto = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const escaparRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const seccion = (html: string, id: string) => {
   const m = new RegExp(`<(section|footer)\\b[^>]*\\bid="${id}"[^>]*>([\\s\\S]*?)</\\1>`).exec(html);
   expect(m, `falta la sección #${id}`).not.toBeNull();
@@ -109,7 +110,7 @@ for (const idioma of ['es', 'en'] as const) {
     it('Next-IA solo enlazado si está publicado', () => {
       for (const sitio of [SITE.nextIa, SITE.nextIaSitios]) {
         const host = new URL(sitio.url).host;
-        const enlazado = new RegExp(`href="https?://${host.replace(/\./g, '\\.')}`).test(html());
+        const enlazado = new RegExp(`href="https?://${escaparRegExp(host)}`).test(html());
         expect(enlazado).toBe(sitio.publicado);
       }
       expect(texto(html())).toContain('Next-IA');
@@ -170,5 +171,15 @@ describe('archivo de casos y estilos', () => {
       expect(fuente, ruta).not.toMatch(/color\s*:\s*var\(--pf-marca-accent\)/);
     }
     expect(paginas.es).toMatch(/<body\b[^>]*class="[^"]*\bpf-pagina\b/);
+  });
+});
+
+describe('escaparRegExp', () => {
+  it('escapa todos los metacaracteres, incluida la barra invertida', () => {
+    const crudo = 'a.b\\c*(d)+[e]?^$|{f}';
+    expect(escaparRegExp(crudo)).toBe('a\\.b\\\\c\\*\\(d\\)\\+\\[e\\]\\?\\^\\$\\|\\{f\\}');
+    expect(new RegExp(`^(?:${escaparRegExp(crudo)})$`).test(crudo)).toBe(true);
+    expect(new RegExp(`^(?:${escaparRegExp('a|b')})$`).test('a')).toBe(false);
+    expect(new RegExp(`^${escaparRegExp('a.b')}$`).test('aXb')).toBe(false);
   });
 });
