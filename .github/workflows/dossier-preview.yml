@@ -4,6 +4,8 @@ on:
     paths:
       - 'src/**'
       - 'scripts/**'
+      - 'astro.config.mjs'
+      - 'public/**'
       - 'package*.json'
       - '.github/workflows/dossier-preview.yml'
   workflow_dispatch:

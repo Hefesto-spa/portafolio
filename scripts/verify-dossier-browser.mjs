@@ -1,21 +1,47 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {fallosDePolitica} from './csp-policy.mjs';
 const BASE=process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321';
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 // CSP: todo contexto anota las violaciones (evento y consola); al final se exige cero.
 const violaciones=[];
-async function nuevoContexto(opciones) {
+async function nuevoContexto(opciones,registro=violaciones) {
   const contexto=await browser.newContext(opciones);
-  await contexto.exposeFunction('__violacionCsp',v=>violaciones.push(v));
+  await contexto.exposeFunction('__violacionCsp',v=>registro.push(v));
   await contexto.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>
     window.__violacionCsp(`${location.pathname} ${e.effectiveDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`)));
-  contexto.on('console',m=>{ if (/Content[- ]Security[- ]Policy/i.test(m.text())) violaciones.push(`consola ${m.page()?.url()} ${m.text()}`); });
+  contexto.on('console',m=>{ if (/Content[- ]Security[- ]Policy/i.test(m.text())) registro.push(`consola ${m.page()?.url()} ${m.text()}`); });
   return contexto;
 }
 async function exigirMetaCsp(page) {
-  assert.equal(await page.locator('head meta[http-equiv="content-security-policy" i]').count(),1,'falta el <meta> CSP en '+page.url());
+  const meta=page.locator('head meta[http-equiv="content-security-policy" i]');
+  assert.equal(await meta.count(),1,'falta el <meta> CSP en '+page.url());
+  assert.deepEqual(fallosDePolitica(await meta.getAttribute('content')),[],'política CSP de '+page.url());
+}
+// Cada portada debe enlazar al menos un caso.
+async function enlacesDeCasos(page) {
+  const hrefs=await page.locator('a[href*="/cases/"]').evaluateAll(as=>as.map(a=>a.href));
+  assert.ok(hrefs.length>0,'sin casos enlazados en '+page.url());
+  return hrefs;
 }
 try {
+  // Control positivo: la política bloquea un script en línea inyectado y el registro lo anota.
+  const registradas=[];
+  const control=await nuevoContexto({},registradas);
+  const pc=await control.newPage();
+  await pc.goto(BASE+'/',{waitUntil:'networkidle'});
+  const ejecutado=await pc.evaluate(()=>{
+    const s=document.createElement('script');
+    s.textContent='window.__inyectado=true';
+    document.body.appendChild(s);
+    return window.__inyectado===true;
+  });
+  await pc.waitForTimeout(500);
+  assert.equal(ejecutado,false,'el script en línea inyectado no debe ejecutarse');
+  assert.ok(registradas.some(v=>v.startsWith('/ script-src')),'el evento de violación no quedó registrado: '+JSON.stringify(registradas));
+  assert.ok(registradas.some(v=>v.startsWith('consola ')),'el error de consola no quedó registrado: '+JSON.stringify(registradas));
+  await control.close();
+
   // Escritorio ES, claro.
   const claro=await nuevoContexto({viewport:{width:1440,height:900},colorScheme:'light'});
   const page=await claro.newPage();
@@ -23,6 +49,7 @@ try {
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(BASE+'/',{waitUntil:'networkidle'});
   await exigirMetaCsp(page);
+  const casosEs=await enlacesDeCasos(page);
   assert.match(await page.getByRole('heading',{level:1}).innerText(),/Construyo/);
   for (const id of ['casos','capacidades','ecosistema','trayectoria','contacto']) assert.equal(await page.locator('#'+id).count(),1,'falta #'+id);
   assert.equal(await page.locator('header.pf-banda').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(34, 59, 89)','la banda usa la marca');
@@ -37,10 +64,12 @@ try {
   assert.match(await page.getByRole('heading',{level:1}).innerText(),/Build/);
   assert.deepEqual(errors,[]);
 
-  // Página de caso.
-  const caso=await page.locator('a[href*="/cases/"]').first().getAttribute('href');
-  await page.goto(new URL(caso,BASE).href,{waitUntil:'networkidle'});
-  await exigirMetaCsp(page);
+  // Todas las páginas de caso enlazadas desde ambas portadas.
+  for (const caso of new Set([...casosEs,...await enlacesDeCasos(page)])) {
+    const respuesta=await page.goto(caso,{waitUntil:'networkidle'});
+    assert.ok(respuesta?.ok(),'el caso no responde: '+caso);
+    await exigirMetaCsp(page);
+  }
   assert.deepEqual(errors,[]);
 
   // Escritorio, oscuro.
