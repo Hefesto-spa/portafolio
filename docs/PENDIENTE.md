@@ -13,6 +13,7 @@ Actualizado el 2026-12-21.
 | El chequeo de tipos funciona en un clon nuevo (`astro sync` antes de `tsc`) y la CI lo corre | PR #6 (`npm run typecheck` en `quality.yml`) | verificado 2026-12-06 |
 | La CI corre la suite de pruebas y el chequeo de tipos en cada PR | PR #6 (`.github/workflows/quality.yml`) | verificado 2026-12-06 |
 | Cabecera CSP del sitio (`<meta>` por página y `frame-ancestors` en `_headers`) | `astro.config.mjs`, `scripts/verify-dossier-browser.mjs`, `tests/seo/csp.test.ts` | verificado en local 2026-12-21; la prueba de navegador endurecida, pendiente de CI |
+| Accesibilidad con axe (WCAG 2.2 AA) en claro y oscuro, y contraste de los metadatos de caso | PR #18 (`scripts/verify-axe.mjs`) | verificado 2026-12-21 |
 
 ## Queda
 
@@ -22,4 +23,4 @@ Actualizado el 2026-12-21.
 | Flujo que descarga la instantánea publicada y construye con `CONTENIDO_EXIGIR=true`; retiro del build desde Markdown | sesión portafolio | sin empezar |
 | El contenido del CMS con tablas alineadas, bloques de código (Shiki) o imágenes externas choca con la política CSP; resolver antes de conectarlo | sesión portafolio | sin empezar |
 | Uso de `medios[]` y campo `destino` (contrato v2) | sesión portafolio | sin empezar |
-| Accesibilidad con axe en claro y oscuro | sesión portafolio | sin verificar |
+| Accesibilidad que axe no cubre: teclado, foco y lector de pantalla | sesión portafolio | sin verificar |
