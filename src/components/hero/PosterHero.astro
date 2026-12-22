@@ -6,6 +6,6 @@ const puntos = nodos.map((p) => proyectar(p).map((n) => Math.round(n * 10) / 10)
 const trazo = aristas.map(([a, b]) => `M${puntos[a]!.join(' ')}L${puntos[b]!.join(' ')}`).join('');
 ---
 <svg data-hero-poster aria-hidden="true" width="1600" height="1200" viewBox="0 0 400 300">
-  <path d={trazo} fill="none" stroke-width="0.5" stroke-opacity="0.35" style="stroke:var(--pf-marca-accent)"></path>
-  {puntos.map(([x, y], i) => <circle cx={x} cy={y} r="1.7" style={`fill:var(--pf-marca-${radios[i]! < 0.55 ? 'accent' : 'primary'})`}></circle>)}
+  <path d={trazo} fill="none" stroke-width="0.5" stroke-opacity="0.35" class="stroke-(--pf-marca-accent)"></path>
+  {puntos.map(([x, y], i) => <circle cx={x} cy={y} r="1.7" class={radios[i]! < 0.55 ? 'fill-(--pf-marca-accent)' : 'fill-(--pf-marca-primary)'}></circle>)}
 </svg>
