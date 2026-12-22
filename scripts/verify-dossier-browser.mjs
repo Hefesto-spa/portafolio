@@ -1,14 +1,55 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {fallosDePolitica} from './csp-policy.mjs';
 const BASE=process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321';
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+// CSP: todo contexto anota las violaciones (evento y consola); al final se exige cero.
+const violaciones=[];
+async function nuevoContexto(opciones,registro=violaciones) {
+  const contexto=await browser.newContext(opciones);
+  await contexto.exposeFunction('__violacionCsp',v=>registro.push(v));
+  await contexto.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>
+    window.__violacionCsp(`${location.pathname} ${e.effectiveDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`)));
+  contexto.on('console',m=>{ if (/Content[- ]Security[- ]Policy/i.test(m.text())) registro.push(`consola ${m.page()?.url()} ${m.text()}`); });
+  return contexto;
+}
+async function exigirMetaCsp(page) {
+  const meta=page.locator('head meta[http-equiv="content-security-policy" i]');
+  assert.equal(await meta.count(),1,'falta el <meta> CSP en '+page.url());
+  assert.deepEqual(fallosDePolitica(await meta.getAttribute('content')),[],'política CSP de '+page.url());
+}
+// Cada portada debe enlazar al menos un caso.
+async function enlacesDeCasos(page) {
+  const hrefs=await page.locator('a[href*="/cases/"]').evaluateAll(as=>as.map(a=>a.href));
+  assert.ok(hrefs.length>0,'sin casos enlazados en '+page.url());
+  return hrefs;
+}
 try {
+  // Control positivo: la política bloquea un script en línea inyectado y el registro lo anota.
+  const registradas=[];
+  const control=await nuevoContexto({},registradas);
+  const pc=await control.newPage();
+  await pc.goto(BASE+'/',{waitUntil:'networkidle'});
+  const ejecutado=await pc.evaluate(()=>{
+    const s=document.createElement('script');
+    s.textContent='window.__inyectado=true';
+    document.body.appendChild(s);
+    return window.__inyectado===true;
+  });
+  await pc.waitForTimeout(500);
+  assert.equal(ejecutado,false,'el script en línea inyectado no debe ejecutarse');
+  assert.ok(registradas.some(v=>v.startsWith('/ script-src')),'el evento de violación no quedó registrado: '+JSON.stringify(registradas));
+  assert.ok(registradas.some(v=>v.startsWith('consola ')),'el error de consola no quedó registrado: '+JSON.stringify(registradas));
+  await control.close();
+
   // Escritorio ES, claro.
-  const claro=await browser.newContext({viewport:{width:1440,height:900},colorScheme:'light'});
+  const claro=await nuevoContexto({viewport:{width:1440,height:900},colorScheme:'light'});
   const page=await claro.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(BASE+'/',{waitUntil:'networkidle'});
+  await exigirMetaCsp(page);
+  const casosEs=await enlacesDeCasos(page);
   assert.match(await page.getByRole('heading',{level:1}).innerText(),/Construyo/);
   for (const id of ['casos','capacidades','ecosistema','trayectoria','contacto']) assert.equal(await page.locator('#'+id).count(),1,'falta #'+id);
   assert.equal(await page.locator('header.pf-banda').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(34, 59, 89)','la banda usa la marca');
@@ -19,18 +60,27 @@ try {
   assert.equal(await det.evaluate(el=>el.open),true,'los detalles del caso abren');
   await page.locator('header a[hreflang="en"]').first().click();
   await page.waitForURL('**/en/');
+  await exigirMetaCsp(page);
   assert.match(await page.getByRole('heading',{level:1}).innerText(),/Build/);
   assert.deepEqual(errors,[]);
 
+  // Todas las páginas de caso enlazadas desde ambas portadas.
+  for (const caso of new Set([...casosEs,...await enlacesDeCasos(page)])) {
+    const respuesta=await page.goto(caso,{waitUntil:'networkidle'});
+    assert.ok(respuesta?.ok(),'el caso no responde: '+caso);
+    await exigirMetaCsp(page);
+  }
+  assert.deepEqual(errors,[]);
+
   // Escritorio, oscuro.
-  const oscuro=await browser.newContext({viewport:{width:1440,height:900},colorScheme:'dark'});
+  const oscuro=await nuevoContexto({viewport:{width:1440,height:900},colorScheme:'dark'});
   const dark=await oscuro.newPage();
   await dark.goto(BASE+'/',{waitUntil:'networkidle'});
   assert.equal(await dark.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(11, 15, 20)','body oscuro');
   assert.equal(await dark.locator('#casos').evaluate(el=>getComputedStyle(el).color),'rgb(226, 232, 244)','texto oscuro');
 
   // Movimiento reducido: sin canvas, video solo con el botón.
-  const quieto=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const quieto=await nuevoContexto({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   const rm=await quieto.newPage();
   await rm.goto(BASE+'/',{waitUntil:'networkidle'});
   await rm.waitForTimeout(1500);
@@ -46,7 +96,7 @@ try {
   assert.equal(await boton.getAttribute('aria-pressed'),'false','el botón pausa');
 
   // Escena: se fuerza hardware suficiente; solo se exige si el navegador tiene WebGL2.
-  const potente=await browser.newContext({viewport:{width:1440,height:900}});
+  const potente=await nuevoContexto({viewport:{width:1440,height:900}});
   await potente.addInitScript(()=>{
     Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8});
     Object.defineProperty(navigator,'deviceMemory',{get:()=>8});
@@ -71,7 +121,7 @@ try {
   await potente.close();
 
   // Móvil: sin desborde, menú que abre y cierra con Esc devolviendo el foco.
-  const movil=await browser.newContext({viewport:{width:390,height:844}});
+  const movil=await nuevoContexto({viewport:{width:390,height:844}});
   const small=await movil.newPage();
   await small.goto(BASE+'/',{waitUntil:'networkidle'});
   const m=await small.evaluate(()=>({innerWidth,scrollWidth:document.documentElement.scrollWidth}));
@@ -90,7 +140,7 @@ try {
   assert.equal(await menu.evaluate(el=>el.open),false,'al salir con Tab el menú se cierra');
 
   // Sin JS: contenido, menú nativo, pausa oculta.
-  const sinJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  const sinJs=await nuevoContexto({javaScriptEnabled:false,viewport:{width:390,height:844}});
   const noJs=await sinJs.newPage();
   await noJs.goto(BASE+'/',{waitUntil:'domcontentloaded'});
   await noJs.locator('[data-menu-movil] summary').click();
@@ -98,6 +148,7 @@ try {
   assert.equal(await noJs.locator('[data-hero-pausa]').isVisible(),false,'sin JS no hay botón de pausa');
   assert.equal(await noJs.locator('button[aria-controls="video-nextia"]').isVisible(),false,'sin JS no hay botón de video');
   assert.equal(await noJs.locator('[data-hero-poster]').isVisible(),true,'sin JS queda el póster');
+  assert.deepEqual(violaciones,[],'violaciones de CSP');
   await claro.close();await oscuro.close();await quieto.close();await movil.close();await sinJs.close();
   console.log('Portada E2E: ES/EN, claro/oscuro, reduced motion, móvil, sin JS');
 } finally { await browser.close(); }
